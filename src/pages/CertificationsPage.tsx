@@ -6,8 +6,8 @@ import SEO from '../components/SEO';
 const base = `${import.meta.env.BASE_URL}assets/certifications`;
 
 const documents = [
-  { title: 'ISO 9001:2015', type: 'Certification', img: `${base}/iso-9001-2015-v2.webp` },
-  { title: 'ISO 45001:2018', type: 'Certification', img: `${base}/iso-45001-2018-v2.webp` },
+  { title: 'ISO 9001:2015', type: 'Certification', img: `${base}/iso-9001-2015-v3.webp` },
+  { title: 'ISO 45001:2018', type: 'Certification', img: `${base}/iso-45001-2018-v3.webp` },
   { title: 'Investment License', type: 'License', img: `${base}/investment-license-v2.webp` },
   { title: 'Company Registration', type: 'Registration', img: `${base}/company-registration-v2.webp` },
   { title: 'Company Registration (Secondary)', type: 'Registration', img: `${base}/company-registration-secondary-v2.webp` },
@@ -19,7 +19,8 @@ const documents = [
 
 const groups = [
   { items: documents.slice(0, 2), first: 0, grid: 'sm:grid-cols-2', height: 'h-96 lg:h-[34rem]' },
-  { items: documents.slice(2), first: 2, grid: 'grid-cols-2 lg:grid-cols-4', height: 'h-48 sm:h-72' },
+  { items: documents.slice(2, 6), first: 2, grid: 'grid-cols-2 lg:grid-cols-4', height: 'h-40 sm:h-72 lg:h-60' },
+  { items: documents.slice(6), first: 6, grid: 'grid-cols-2 sm:grid-cols-3', height: 'h-56 sm:h-80 lg:h-[26rem]' },
 ];
 
 const CertificationsPage = () => {

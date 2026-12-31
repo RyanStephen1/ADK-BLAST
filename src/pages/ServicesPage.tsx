@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
@@ -11,6 +11,7 @@ import { getRfqLink } from '../lib/contact';
 const ServicesPage = () => {
   const { search } = useLocation();
   const navigate = useNavigate();
+  const [currentId, setCurrentId] = useState<string>();
 
   // Older links used /services?id=04
   useEffect(() => {
@@ -18,6 +19,19 @@ const ServicesPage = () => {
     const service = serviceCategories[legacyId - 1];
     if (service) navigate(`/services#${service.id}`, { replace: true });
   }, [search, navigate]);
+
+  // Mark the section being read in the side menu.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setCurrentId(entry.target.id)),
+      { rootMargin: '-25% 0px -65% 0px' },
+    );
+    serviceCategories.forEach(({ id }) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
@@ -39,7 +53,13 @@ const ServicesPage = () => {
           <ul className="grid gap-x-8 sm:grid-cols-2 lg:sticky lg:top-28 lg:block">
             {serviceCategories.map((service) => (
               <li key={service.id}>
-                <Link to={`#${service.id}`} className="block py-2 leading-snug text-muted hover:text-blue hover:underline hover:underline-offset-4">{service.title}</Link>
+                <Link
+                  to={`#${service.id}`}
+                  aria-current={service.id === currentId ? 'location' : undefined}
+                  className="block py-2 leading-snug text-muted transition-colors hover:text-blue lg:border-l-2 lg:border-line lg:py-2.5 lg:pl-5 lg:hover:border-blue lg:aria-[current]:border-navy lg:aria-[current]:text-navy"
+                >
+                  {service.title}
+                </Link>
               </li>
             ))}
           </ul>
