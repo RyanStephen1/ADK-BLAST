@@ -1,13 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { motion as m } from 'framer-motion';
 import SEO from '../components/SEO';
 import { termsOfUseSections } from '../content/legal';
 
 const TermsOfServicePage: React.FC = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
     <div className="bg-surface text-on-surface antialiased">
       <SEO
@@ -16,7 +12,7 @@ const TermsOfServicePage: React.FC = () => {
         path="/terms-of-service"
       />
 
-      <main>
+      <div>
         {/* Header Section */}
         <section className="relative overflow-hidden bg-on-background pb-16 pt-28 text-white sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-40">
           <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
@@ -25,9 +21,9 @@ const TermsOfServicePage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               className="max-w-4xl"
             >
-              <span className="label-md mb-6 block uppercase tracking-[0.4em] text-primary sm:mb-8">Governance_Framework</span>
+              <span className="label-md mb-6 block uppercase tracking-[0.4em] text-accent sm:mb-8">Legal</span>
               <h1 className="mb-8 text-4xl font-extrabold uppercase italic leading-[0.9] tracking-tight sm:text-5xl md:mb-10 md:text-7xl xl:text-8xl">
-                Terms <br /><span className="text-white/40 italic font-medium opacity-80">of Service</span>
+                Terms <br /><span className="text-white/60">of Service</span>
               </h1>
               <p className="max-w-2xl border-l border-primary/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:pl-8 lg:text-xl">
                 Defining the regulatory and operational boundaries governing all professional engagements and technical consultancies with ADK Co., LTD.
@@ -87,7 +83,7 @@ const TermsOfServicePage: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ delay: idx * 0.03 }}
-                  className="border-b border-outline-variant/20 pb-8 last:border-b-0 last:pb-0"
+                  className="scroll-mt-28 border-b border-outline-variant/20 pb-8 last:border-b-0 last:pb-0"
                 >
                   <div className="mb-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary">
                     Section {section.id}
@@ -107,19 +103,10 @@ const TermsOfServicePage: React.FC = () => {
                   </div>
                 </m.article>
               ))}
-
-              <div className="mt-2 rounded-xl bg-surface-container-low px-5 py-5 sm:px-6">
-                <div className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-on-background">
-                  Important Note
-                </div>
-                <p className="text-sm leading-7 text-on-surface-variant">
-                  These website terms should be reviewed by qualified Saudi legal counsel before final publication, especially if you want them to reflect a specific Saudi entity name, address, governing law clause, dispute forum, procurement language, or regulated industry requirements.
-                </p>
-              </div>
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

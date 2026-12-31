@@ -5,6 +5,7 @@ import { X, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import { historyEngagements, historyHighlightedCompanies, historyMilestones } from '../content/history';
 import { splitHighlightedText } from '../lib/text';
+import { useDialog } from '../lib/useDialog';
 import type { HistoryEngagement } from '../types/content';
 
 const milestonesPerPage = { desktop: 3, tablet: 2, mobile: 1 };
@@ -15,7 +16,6 @@ const HistoryPage = () => {
   const [itemsToShow, setItemsToShow] = useState(milestonesPerPage.desktop);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const handleResize = () => {
       if (window.innerWidth < 640) setItemsToShow(milestonesPerPage.mobile);
       else if (window.innerWidth < 1024) setItemsToShow(milestonesPerPage.tablet);
@@ -41,16 +41,7 @@ const HistoryPage = () => {
     return () => window.clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (selectedEngagement) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [selectedEngagement]);
+  const dialogRef = useDialog<HTMLDivElement>(selectedEngagement !== null, () => setSelectedEngagement(null));
 
   const nextSlide = () => {
     setCurrentIndex((prev) => Math.min(prev + itemsToShow, historyMilestones.length - itemsToShow));
@@ -70,7 +61,7 @@ const HistoryPage = () => {
         path="/history"
       />
 
-      <main>
+      <div>
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-on-background pb-16 pt-28 text-white sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-40">
           <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
@@ -80,8 +71,8 @@ const HistoryPage = () => {
               className="max-w-4xl"
             >
               <span className="label-md mb-6 block text-accent sm:mb-8">Precision Since 1985</span>
-              <h1 className="display-lg leading-[0.9] mb-12 uppercase italic">
-                Our Legacy of <br /><span className="text-white/40 italic font-medium opacity-80">Precision Engineering</span>
+              <h1 className="mb-8 text-4xl font-extrabold uppercase italic leading-[0.9] tracking-tight sm:text-5xl md:mb-10 md:text-7xl xl:text-8xl">
+                Our Legacy of <br /><span className="text-white/60">Precision Engineering</span>
               </h1>
               <p className="max-w-2xl border-l border-primary/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:pl-8 lg:text-xl">
                 Over 40 years of industrial engineering excellence, delivering technical sophistication and unyielding reliability to the world's most demanding sectors.
@@ -103,6 +94,8 @@ const HistoryPage = () => {
               </div>
               <div className="flex gap-2 self-start md:self-auto">
                 <button
+                  type="button"
+                  aria-label="Earlier milestones"
                   onClick={prevSlide}
                   disabled={isAtStart}
                   className={`flex h-12 w-12 items-center justify-center rounded-default border border-outline-variant transition-all sm:h-14 sm:w-14 md:h-16 md:w-16 ${isAtStart ? 'cursor-not-allowed opacity-20' : 'hover:bg-primary hover:text-white'}`}
@@ -110,6 +103,8 @@ const HistoryPage = () => {
                   <ArrowLeft className="w-6 h-6" />
                 </button>
                 <button
+                  type="button"
+                  aria-label="Later milestones"
                   onClick={nextSlide}
                   disabled={isAtEnd}
                   className={`flex h-12 w-12 items-center justify-center rounded-default transition-all sm:h-14 sm:w-14 md:h-16 md:w-16 ${isAtEnd ? 'cursor-not-allowed bg-surface-container-highest text-on-surface/20' : 'bg-primary text-white hover:bg-primary-container'}`}
@@ -149,15 +144,6 @@ const HistoryPage = () => {
                         </div>
                       </div>
                     ))}
-                    {isAtEnd && (
-                      <div className="flex flex-col h-full opacity-40">
-                        <div className="mb-4 text-4xl font-black italic leading-none text-outline-variant sm:mb-5 sm:text-5xl">END</div>
-                        <div className="flex grow flex-col items-center justify-center rounded-default border-l-2 border-outline-variant bg-surface-container-highest p-6 text-center sm:p-8 md:p-10">
-                          <span className="label-sm text-on-surface-variant mb-2">Record Terminal</span>
-                          <p className="text-xs uppercase tracking-[0.2em]">End of Strategic Timeline</p>
-                        </div>
-                      </div>
-                    )}
                   </m.div>
                 </AnimatePresence>
               </div>
@@ -170,7 +156,7 @@ const HistoryPage = () => {
                   animate={{ width: `${((currentIndex + itemsToShow) / historyMilestones.length) * 100}%` }}
                 />
               </div>
-              <span className="label-sm text-on-surface/30">History Registry: {currentIndex + 1} - {Math.min(currentIndex + itemsToShow, historyMilestones.length)} / {historyMilestones.length}</span>
+              <span className="label-sm text-on-surface/70">{currentIndex + 1} - {Math.min(currentIndex + itemsToShow, historyMilestones.length)} / {historyMilestones.length}</span>
             </div>
           </div>
         </section>
@@ -287,14 +273,20 @@ const HistoryPage = () => {
               />
 
               <m.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedEngagement.name}
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.98, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98, y: 24 }}
-                className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-surface-container-lowest shadow-ambient"
+                className="relative max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-2xl outline-none bg-surface-container-lowest shadow-ambient"
               >
                 <button
                   type="button"
                   onClick={() => setSelectedEngagement(null)}
+                  aria-label="Close"
                   className="absolute right-4 top-4 z-20 rounded-full bg-on-background/10 p-3 text-on-background transition-colors hover:bg-on-background/20 sm:right-6 sm:top-6"
                 >
                   <X size={20} />
@@ -348,10 +340,10 @@ const HistoryPage = () => {
         <section className="industrial-gradient py-24 text-center">
           <div className="max-w-4xl mx-auto px-10">
             <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-4 uppercase italic tracking-tighter">A Legacy Built Across Continents</h2>
-            <p className="text-white/60 label-sm">4 Strategic Hubs • 40 Years • Infinite Precision</p>
+            <p className="text-white/80 label-sm">4 Strategic Hubs • 40 Years • Infinite Precision</p>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

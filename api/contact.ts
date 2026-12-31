@@ -1,5 +1,8 @@
 const allowedAttachmentExtensions = ['pdf', 'dwg', 'step', 'stp'];
-const maxAttachmentSizeBytes = 10 * 1024 * 1024;
+// Vercel rejects request bodies over 4.5 MB; keep in sync with maxAttachmentSizeMb in src/lib/contact.ts.
+const maxAttachmentSizeBytes = 4 * 1024 * 1024;
+const maxFieldLength = 200;
+const maxMessageLength = 10_000;
 
 const escapeHtml = (value: string) =>
   value
@@ -28,7 +31,18 @@ export default {
       return Response.json({ error: 'Server email settings are not configured.' }, { status: 500 });
     }
 
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return Response.json({ error: 'Invalid form submission.' }, { status: 400 });
+    }
+
+    // Honeypot: hidden from people, so only bots fill it in. Pretend success.
+    if (String(formData.get('website') ?? '').trim()) {
+      return Response.json({ ok: true });
+    }
+
     const name = String(formData.get('name') ?? '').trim();
     const email = String(formData.get('email') ?? '').trim();
     const service = String(formData.get('service') ?? '').trim();
@@ -39,6 +53,13 @@ export default {
 
     if (!name || !email || !service || !message || consent !== 'true') {
       return Response.json({ error: 'Please complete all required fields.' }, { status: 400 });
+    }
+
+    if (
+      [name, email, service, specialization].some((value) => value.length > maxFieldLength) ||
+      message.length > maxMessageLength
+    ) {
+      return Response.json({ error: 'One or more fields are too long.' }, { status: 400 });
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,7 +77,7 @@ export default {
       }
 
       if (attachmentValue.size > maxAttachmentSizeBytes) {
-        return Response.json({ error: 'Attachment must be under 10MB.' }, { status: 400 });
+        return Response.json({ error: 'Attachment must be under 4MB.' }, { status: 400 });
       }
 
       const buffer = Buffer.from(await attachmentValue.arrayBuffer());
@@ -111,7 +132,8 @@ export default {
 
     if (!resendResponse.ok) {
       const resendError = await resendResponse.text();
-      return Response.json({ error: `Email delivery failed: ${resendError}` }, { status: 502 });
+      console.error('Resend delivery failed:', resendResponse.status, resendError);
+      return Response.json({ error: 'Email delivery failed.' }, { status: 502 });
     }
 
     return Response.json({ ok: true });

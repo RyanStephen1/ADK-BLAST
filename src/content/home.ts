@@ -64,16 +64,16 @@ export const homeCompetencies: HomeCompetency[] = [
 ];
 
 export const homePartnerLogos = [
-  assetPaths.partners.logos.dubaiWorld,
-  assetPaths.partners.logos.mitsubishiPower,
-  assetPaths.partners.logos.jgSummit,
-  assetPaths.partners.logos.energy1590,
-  assetPaths.partners.logos.siemensEnergy,
-  assetPaths.partners.logos.shell,
-  assetPaths.partners.logos.qatarPetroleum,
-  assetPaths.partners.logos.imi,
-  assetPaths.partners.logos.hanjin,
-  assetPaths.partners.logos.agnp,
+  { src: assetPaths.partners.logos.dubaiWorld, name: 'Dubai World' },
+  { src: assetPaths.partners.logos.mitsubishiPower, name: 'Mitsubishi Power' },
+  { src: assetPaths.partners.logos.jgSummit, name: 'JG Summit' },
+  { src: assetPaths.partners.logos.energy1590, name: '1590 Energy Corp' },
+  { src: assetPaths.partners.logos.siemensEnergy, name: 'Siemens Energy' },
+  { src: assetPaths.partners.logos.shell, name: 'Shell' },
+  { src: assetPaths.partners.logos.qatarPetroleum, name: 'Qatar Petroleum' },
+  { src: assetPaths.partners.logos.imi, name: 'International Maritime Industries (IMI)' },
+  { src: assetPaths.partners.logos.hanjin, name: 'Hanjin Heavy Industries' },
+  { src: assetPaths.partners.logos.agnp, name: 'AG&P' },
 ];
 
 export const homeValues: HomeValue[] = [

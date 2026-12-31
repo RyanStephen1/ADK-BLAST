@@ -6,6 +6,7 @@ import ResponsiveImage from '../components/ResponsiveImage';
 import SEO from '../components/SEO';
 import { serviceCategories } from '../content/services';
 import { getRfqLink } from '../lib/contact';
+import { useDialog } from '../lib/useDialog';
 import type { Feature, ServiceContent } from '../types/content';
 
 const ServicesPage = () => {
@@ -39,18 +40,6 @@ const ServicesPage = () => {
     }
   }, [location]);
 
-  useEffect(() => {
-    if (selectedService) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [selectedService]);
-
   const handleOpenModal = (service: ServiceContent, feature?: Feature) => {
     setSelectedService(service);
     setActiveFeature(feature || null);
@@ -61,6 +50,8 @@ const ServicesPage = () => {
     setActiveFeature(null);
   };
 
+  const dialogRef = useDialog<HTMLDivElement>(selectedService !== null, handleCloseModal);
+
   return (
     <div className="bg-surface text-on-surface antialiased">
       <SEO
@@ -70,7 +61,7 @@ const ServicesPage = () => {
         path="/services"
       />
 
-      <main>
+      <div>
         {/* Header Section */}
         <section className="relative overflow-hidden bg-on-background pb-16 pt-28 text-white sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-40">
           <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
@@ -81,7 +72,7 @@ const ServicesPage = () => {
             >
               <span className="mb-6 block text-[10px] font-bold uppercase tracking-[0.4em] text-accent sm:mb-8">Technical Expertise</span>
               <h1 className="mb-8 text-4xl font-extrabold uppercase italic leading-[0.9] tracking-tight sm:text-5xl md:mb-10 md:text-7xl xl:text-8xl">
-                Industrial <br /><span className="text-white/40">Capabilities.</span>
+                Industrial <br /><span className="text-white/60">Capabilities.</span>
               </h1>
               <p className="max-w-2xl border-l border-white/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:pl-8 lg:text-xl">
                 Providing specialized engineering solutions across the global maritime and industrial infrastructure landscapes since 1985.
@@ -142,14 +133,15 @@ const ServicesPage = () => {
 
                     <div className="grid grid-cols-1 gap-x-8 gap-y-3 pb-4 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-4 sm:pb-6 md:pb-8">
                       {service.features.map((feature, fIdx) => (
-                        <div
+                        <button
+                          type="button"
                           key={fIdx}
-                          className="flex items-center gap-4 group cursor-pointer"
+                          className="flex items-center gap-4 group cursor-pointer text-left"
                           onClick={() => handleOpenModal(service, feature)}
                         >
-                          <div className="w-1 h-1 rounded-full bg-primary/40 group-hover:bg-primary transition-colors"></div>
+                          <span className="w-1 h-1 shrink-0 rounded-full bg-primary/40 group-hover:bg-primary transition-colors" aria-hidden="true"></span>
                           <span className="label-sm text-on-surface-variant group-hover:text-primary transition-colors">{feature.name}</span>
-                        </div>
+                        </button>
                       ))}
                     </div>
 
@@ -192,11 +184,16 @@ const ServicesPage = () => {
               />
 
               <m.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedService.title}
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.97, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 24 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="relative flex min-h-[500px] max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-sm bg-surface shadow-ambient lg:min-h-[600px] xl:min-h-[700px] lg:flex-row"
+                className="relative flex min-h-[500px] max-h-[92vh] w-full max-w-7xl flex-col overflow-hidden rounded-sm bg-surface shadow-ambient outline-none lg:min-h-[600px] xl:min-h-[700px] lg:flex-row"
               >
                 {/* Close Button */}
                 <button
@@ -261,21 +258,25 @@ const ServicesPage = () => {
                         {selectedService.features.map((feature, fIdx) => (
                           <div
                             key={fIdx}
-                            onClick={() => setActiveFeature(activeFeature?.name === feature.name ? null : feature)}
-                            className={`transition-all duration-500 cursor-pointer rounded-sm overflow-hidden ${activeFeature?.name === feature.name
+                            className={`transition-all duration-500 rounded-sm overflow-hidden ${activeFeature?.name === feature.name
                               ? 'bg-surface-container-high'
                               : 'bg-surface-container-low hover:bg-surface-container-high'
                               }`}
                           >
-                            <div className="flex items-center gap-4 p-4 sm:gap-5 sm:p-5 md:gap-6 md:p-6">
-                              <span className={`label-sm font-black tabular-nums transition-colors ${activeFeature?.name === feature.name ? 'text-primary' : 'text-on-surface/30'}`}>
+                            <button
+                              type="button"
+                              onClick={() => setActiveFeature(activeFeature?.name === feature.name ? null : feature)}
+                              aria-expanded={activeFeature?.name === feature.name}
+                              className="flex w-full cursor-pointer items-center gap-4 p-4 text-left -outline-offset-2 sm:gap-5 sm:p-5 md:gap-6 md:p-6"
+                            >
+                              <span className={`label-sm font-black tabular-nums transition-colors ${activeFeature?.name === feature.name ? 'text-primary' : 'text-on-surface/60'}`}>
                                 0{fIdx + 1}
                               </span>
                               <span className="flex-1 text-sm font-bold text-on-surface uppercase tracking-widest">
                                 {feature.name}
                               </span>
-                              <ChevronDown className={`w-4 h-4 transition-transform duration-500 ${activeFeature?.name === feature.name ? 'rotate-180 text-primary' : 'text-on-surface/20'}`} />
-                            </div>
+                              <ChevronDown className={`w-4 h-4 transition-transform duration-500 ${activeFeature?.name === feature.name ? 'rotate-180 text-primary' : 'text-on-surface/50'}`} aria-hidden="true" />
+                            </button>
 
                             <AnimatePresence>
                               {activeFeature?.name === feature.name && (
@@ -287,8 +288,9 @@ const ServicesPage = () => {
                                   className="overflow-hidden"
                                 >
                                   <div className="ml-8 border-t border-outline-variant/10 px-5 pb-5 pt-4 text-sm font-medium italic leading-relaxed text-on-surface-variant sm:ml-10 sm:px-6 sm:pb-6 sm:pt-5 md:ml-12 md:px-8 md:pb-8 md:pt-6"
-                                    dangerouslySetInnerHTML={{ __html: feature.detail }}
-                                  />
+                                  >
+                                    {feature.detail}
+                                  </div>
                                 </m.div>
                               )}
                             </AnimatePresence>
@@ -315,8 +317,8 @@ const ServicesPage = () => {
             </m.div>
           )}
         </AnimatePresence>
-      </main>
-    </div >
+      </div>
+    </div>
   );
 };
 

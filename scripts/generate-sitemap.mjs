@@ -52,12 +52,9 @@ const generateSitemap = async () => {
     ...dynamicFolders.map(folder => `/history/gallery/${folder}`)
   ];
 
-  const currentDate = new Date().toISOString().split('T')[0];
-
   const urls = allRoutes.map(route => {
     return `  <url>
     <loc>${BASE_URL}${route}</loc>
-    <lastmod>${currentDate}</lastmod>
     <changefreq>${route === '/' ? 'weekly' : 'monthly'}</changefreq>
     <priority>${route === '/' ? '1.0' : '0.8'}</priority>
   </url>`;

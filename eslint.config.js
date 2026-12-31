@@ -20,4 +20,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Route config, not a component module, so fast refresh does not apply.
+    files: ['src/app/routes.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

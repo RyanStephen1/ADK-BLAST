@@ -11,7 +11,7 @@ export const historyMilestones: HistoryMilestone[] = [
   { year: '2015', label: 'Power Generation', title: 'Vendor Registered to MHPS (MITSUBISHI POWER)', desc: 'Technical excellence in power plant lifecycle management.' },
   { year: '2018', label: 'Strategic Prowess', title: 'Vendor Registered to 1590 Energy', desc: 'Registered for exhaust pipe and fuel line works with 1590 Energy.' },
   { year: '2018', label: 'Strategic Prowess', title: 'Vendor Registered to Siemens Energy', desc: 'Registered for blasting, painting, and shutdown works with Siemens Energy.' },
-  { year: '2025', label: 'Future Horizon', title: 'Vendor Registered to IMI', desc: 'Alignment with International Maritime Industries for specialized Structural Steel Engineering and Ship Haul Repair.' },
+  { year: '2025', label: 'Future Horizon', title: 'Vendor Registered to IMI', desc: 'Alignment with International Maritime Industries for specialized Structural Steel Engineering and Ship Hull Repair.' },
 ];
 
 export const historyHighlightedCompanies = [
