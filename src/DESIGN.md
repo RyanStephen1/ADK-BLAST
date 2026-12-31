@@ -6,4 +6,4 @@
 - **Type:** Archivo throughout, slightly expanded for headings. Sentence case, no italics, no spaced capitals. Nothing below 15px.
 - **Shape:** square corners, hairline rules, no card shadows except menus and scanned documents.
 - **Layout:** `.wrap` for page width, `.band` for section spacing. Show content on the page rather than in pop-ups.
-- **Copy:** say what we did, for whom and when. No slogans.
+- **Copy:** the wording is final and approved by the owner. Design changes must not add, remove or reword it.

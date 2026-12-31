@@ -4,7 +4,6 @@ import type { ServiceContent } from '../types/content';
 export const serviceCategories: ServiceContent[] = [
   {
     id: 'surface-preparation',
-    summary: 'Blasting, power tooling and concrete repair that give coatings a sound surface to bond to.',
     title: 'Surface Preparation',
     img: assetPaths.services.surfacePreparation,
     description: 'Surface preparation is a foundational process that ensures protective coatings and repair materials form a reliable mechanical bond with steel or concrete substrates. By removing contaminants and establishing a proper profile, this step directly prevents common issues like peeling or premature corrosion, ultimately extending the service life of critical assets.',
@@ -17,7 +16,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'surface-treatment',
-    summary: 'Industrial coatings, thermal spray aluminum, fireproofing and waterproofing.',
     title: 'Surface Treatment',
     img: assetPaths.services.surfaceTreatment,
     description: 'Sophisticated chemical and physical barrier solutions designed to protect critical industrial assets from extreme corrosive environments and chemical erosion.',
@@ -30,7 +28,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'piping',
-    summary: 'Spool fabrication, boiler pipe maintenance, hydro-testing and on-site erection.',
     title: 'Piping Systems and Integrated Solutions',
     img: assetPaths.services.piping,
     description: 'Certified fabrication and installation of mission-critical piping networks using advanced metallurgy and rigorous pressure-testing protocols.',
@@ -43,7 +40,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'structural-steel',
-    summary: 'Fabrication and repair of load-bearing steel, including ship hulls.',
     title: 'Structural Steel Engineering',
     img: assetPaths.services.structural,
     description: 'Large-scale structural fabrication and rectification services, delivering certified load-bearing frameworks for heavy industry.',
@@ -56,7 +52,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'insulation',
-    summary: 'Thermal, cryogenic and acoustic insulation for plants and pipework.',
     title: 'Industrial Insulation & Operations',
     img: assetPaths.services.insulation,
     description: 'High-performance thermal, acoustic, and cryogenic insulation systems designed to optimize energy efficiency and operator safety across industrial complexes.',
@@ -68,7 +63,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'scaffolding',
-    summary: 'Certified access and load-bearing scaffolds for maintenance and construction.',
     title: 'Scaffolding',
     img: assetPaths.services.scaffolding,
     description: 'Specialized industrial access and scaffolding solutions providing safe, load-bearing frameworks for complex maintenance and construction projects.',
@@ -80,7 +74,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'electromechanical',
-    summary: 'Plant equipment and electrical systems, installed, commissioned and tested.',
     title: 'Electromechanical Installation & Commissioning',
     img: assetPaths.services.electromechanical,
     description: 'Integrated mechanical and electrical services for plant equipment installation, commissioning, and optimization.',
@@ -92,7 +85,6 @@ export const serviceCategories: ServiceContent[] = [
   },
   {
     id: 'operational-support',
-    summary: 'Shutdowns, material handling, rope access, NDT and refurbishment.',
     title: 'Operational Support & Asset Management',
     img: assetPaths.services.operational,
     description: 'Comprehensive asset integrity and operational support services, including rope access, NDT, and industrial cleaning, ensuring long-term asset performance and safety.',

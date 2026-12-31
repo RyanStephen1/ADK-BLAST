@@ -8,7 +8,6 @@ export interface Feature {
 export interface ServiceContent {
   id: string;
   title: string;
-  summary: string;
   img: ResponsiveImageAsset;
   description: string;
   features: Feature[];
@@ -27,6 +26,7 @@ export interface PartnerProfile {
 
 export interface HistoryMilestone {
   year: string;
+  label: string;
   title: string;
   desc: string;
 }
@@ -44,6 +44,7 @@ export interface HistoryEngagement {
   logo: string;
   sector: string;
   galleryPath: string;
+  galleryIntro: string;
   scopes: HistoryEngagementScope[];
 }
 
@@ -63,4 +64,16 @@ export interface OfficeLocation {
   address: string;
   phone?: string;
   email: string;
+}
+
+export interface HomeCompetency {
+  id: string;
+  title: string;
+  desc: string;
+  img: ResponsiveImageAsset;
+}
+
+export interface HomeValue {
+  title: string;
+  desc: string;
 }

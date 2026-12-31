@@ -78,7 +78,7 @@ const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
   }, [isOpen]);
 
   return (
-    <MotionConfig reducedMotion="user"><AnimatePresence>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.2 }}><AnimatePresence>
       {item && index !== null && (
         <m.div
           ref={dialogRef}
@@ -102,9 +102,9 @@ const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
             </div>
             <div className="flex shrink-0 items-center gap-3 sm:gap-4 md:gap-8">
               <div className="hidden items-center gap-4 text-[0.9375rem] text-white/80 lg:flex" aria-hidden="true">
-                <span>Scroll to zoom</span>
+                <span>Scroll to Zoom</span>
                 <span>•</span>
-                <span>Drag to pan</span>
+                <span>Drag to Pan</span>
               </div>
               <div className="flex items-center gap-1 bg-white/5 p-2 sm:gap-2">
                 <button type="button" onClick={() => zoomBy(-0.5)} disabled={view.scale <= minScale} aria-label="Zoom out" className={zoomButtonClass}>

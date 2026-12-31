@@ -3,14 +3,15 @@ import type { ResponsiveImageAsset } from '../lib/assets';
 import ResponsiveImage from './ResponsiveImage';
 
 interface PageHeaderProps {
-  title: string;
+  kicker: string;
+  title: ReactNode;
   intro: string;
   image?: ResponsiveImageAsset;
   imagePosition?: string;
   children?: ReactNode;
 }
 
-const PageHeader = ({ title, intro, image, imagePosition = 'center', children }: PageHeaderProps) => (
+const PageHeader = ({ kicker, title, intro, image, imagePosition = 'center', children }: PageHeaderProps) => (
   <header className="on-dark relative overflow-hidden bg-navy text-white">
     {image && (
       <div className="stripe-frame h-52 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[52%]">
@@ -27,6 +28,7 @@ const PageHeader = ({ title, intro, image, imagePosition = 'center', children }:
     )}
     <div className={`wrap relative py-12 lg:py-24 ${image ? 'lg:min-h-[27rem]' : ''}`}>
       <div className={image ? 'lg:max-w-[44%]' : 'max-w-3xl'}>
+        <p className="kicker">{kicker}</p>
         <h1>{title}</h1>
         <p className="mt-6 max-w-[36rem] text-lg text-white/90">{intro}</p>
         {children}

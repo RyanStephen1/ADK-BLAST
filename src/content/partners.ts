@@ -120,7 +120,7 @@ export const partnerProfiles: PartnerProfile[] = [
     year: '2014',
     category: 'Energy & Petrochemical',
     description: 'Shell is an international energy company with expertise in the exploration, production, refining, and marketing of oil and natural gas.',
-    scope: ['JGC PSPC Tabangao refinery structure'],
+    scope: ['JGC PSPC TABANGAO REFINERY STRUCTURE'],
     website: 'https://www.shell.com',
   },
 ];

@@ -118,6 +118,15 @@
     @apply border-2 border-navy text-navy hover:bg-navy hover:text-white;
   }
 
+  /* Small line above a heading. Sentence case as written in the content: never force capitals. */
+  .kicker {
+    @apply mb-4 font-semibold text-blue;
+  }
+
+  .on-dark .kicker {
+    @apply text-white/90;
+  }
+
   .link {
     @apply font-semibold text-blue underline decoration-1 underline-offset-4 hover:text-ink hover:decoration-2;
   }
