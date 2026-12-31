@@ -32,18 +32,13 @@ const serviceImage = (name: string) => responsiveAsset(`services/${name}.webp`, 
 
 export const assetPaths = {
   brand: {
-    logoFull: asset('brand/logo-full.svg'),
     logoMark: asset('brand/logo-mark.svg'),
   },
-  home: {
-    heroBackgrounds: [
-      responsiveAsset('home/hero/hero-1.webp', 1346, 757, [480, 768]),
-      responsiveAsset('home/hero/hero-2.webp', 1346, 757, [480, 768]),
-      responsiveAsset('home/hero/hero-3.webp', 1346, 757, [480, 768]),
-      responsiveAsset('home/hero/hero-4.webp', 1346, 757, [480, 768]),
-      responsiveAsset('home/hero/hero-5.webp', 1920, 1080, [480, 768]),
-      responsiveAsset('home/hero/hero-6.webp', 1376, 768, [480, 768]),
-    ],
+  headers: {
+    fireproofing: responsiveAsset('home/hero/hero-6.webp', 1346, 757, [480, 768]),
+    shipHull: responsiveAsset('home/hero/hero-2.webp', 1346, 757, [480, 768]),
+    pipeRun: responsiveAsset('home/hero/hero-4.webp', 1346, 757, [480, 768]),
+    steelTower: responsiveAsset('home/hero/hero-5.webp', 1920, 1080, [480, 768]),
   },
   services: {
     surfacePreparation: serviceImage('surface-preparation'),
@@ -67,19 +62,6 @@ export const assetPaths = {
       qatarPetroleum: asset('partners/logos/qatar-petroleum.svg'),
       shell: asset('partners/logos/shell.svg'),
       siemensEnergy: asset('partners/logos/siemens-energy.svg'),
-    },
-    covers: {
-      energy1590: asset('partners/covers/1590-energy.webp'),
-      agp: asset('partners/covers/agp.webp'),
-      dubaiWorld: asset('partners/covers/dubai-world.webp'),
-      hanjin: asset('partners/covers/hanjin.webp'),
-      hanjinDetail: asset('partners/covers/hanjin-detail.webp'),
-      imi: asset('partners/covers/imi.webp'),
-      jgSummit: asset('partners/covers/jg-summit.webp'),
-      mitsubishiPower: asset('partners/covers/mitsubishipower.webp'),
-      qatarPetroleum: asset('partners/covers/qatar-petroleum.webp'),
-      shell: asset('partners/covers/shell.webp'),
-      siemensEnergy: asset('partners/covers/siemens-energy.webp'),
     },
   },
 } as const;

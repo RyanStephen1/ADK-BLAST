@@ -14,36 +14,16 @@ export const historyMilestones: HistoryMilestone[] = [
   { year: '2025', label: 'Future Horizon', title: 'Vendor Registered to IMI', desc: 'Alignment with International Maritime Industries for specialized Structural Steel Engineering and Ship Hull Repair.' },
 ];
 
-export const historyHighlightedCompanies = [
-  'Keppel',
-  'Sembawang',
-  'Jurong',
-  'POSCO',
-  'Dubai Dry Docks',
-  'Qatar Petroleum',
-  'Hanjin Heavy Industry',
-  'Hyundai Construction',
-  'AG&P',
-  'SHELL',
-  'MHPS',
-  'MITSUBISHI POWER',
-  '1590 Energy',
-  'Siemens Energy',
-  'IMI',
-];
-
 export const historyEngagements: HistoryEngagement[] = [
   {
     id: 'imi',
     name: 'IMI (INTERNATIONAL MARITIME INDUSTRIES)',
     shortName: 'IMI',
-    cardDescription: 'Ongoing support for large-scale maritime and naval infrastructure projects.',
     summary: 'Ongoing support for large-scale maritime and naval infrastructure projects.',
     logo: assetPaths.partners.logos.imi,
     sector: 'Structural Steel & Ship Repair',
     galleryPath: '/history/gallery/imi',
     galleryIntro: 'A dedicated image gallery for IMI projects and field documentation.',
-    galleryEmptyState: 'Add IMI project images to this folder and the gallery will populate automatically.',
     scopes: [
       { id: 'structural-steel', label: 'Structural Steel' },
       { id: 'ship-repair', label: 'Ship Repair' },
@@ -53,13 +33,11 @@ export const historyEngagements: HistoryEngagement[] = [
     id: 'siemens-energy',
     name: 'SIEMENS ENERGY',
     shortName: 'Siemens Energy',
-    cardDescription: 'Engineering maintenance and lifecycle support for turbine systems.',
     summary: 'Engineering maintenance and lifecycle support for turbine systems.',
     logo: assetPaths.partners.logos.siemensEnergy,
     sector: 'Electromechanical Installation',
     galleryPath: '/history/gallery/siemens-energy',
     galleryIntro: 'A dedicated image gallery for Siemens Energy work packages, site execution, and delivery records.',
-    galleryEmptyState: 'Add Siemens Energy project images to this folder and the gallery will populate automatically.',
     scopes: [
       { id: 'blasting', label: 'Blasting' },
     ],
@@ -68,13 +46,11 @@ export const historyEngagements: HistoryEngagement[] = [
     id: '1590-energy',
     name: '1590 ENERGY CORP',
     shortName: '1590 Energy Corp',
-    cardDescription: 'Operational support for power generation and grid systems.',
     summary: 'Operational support for power generation and grid systems.',
     logo: assetPaths.partners.logos.energy1590,
     sector: 'Power Generation Support',
     galleryPath: '/history/gallery/1590-energy',
     galleryIntro: 'A dedicated image gallery for 1590 Energy operational support, plant activity, and project documentation.',
-    galleryEmptyState: 'Add 1590 Energy project images to this folder and the gallery will populate automatically.',
     scopes: [
       { id: 'pipe-fabrication', label: 'Pipe Fabrication' },
       { id: 'scaffolding', label: 'Scaffolding' },

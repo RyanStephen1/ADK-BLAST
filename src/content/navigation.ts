@@ -1,25 +1,25 @@
-import type { FooterLink, NavLinkItem, OfficeLocation } from '../types/content';
+import type { OfficeLocation, SiteLink } from '../types/content';
 
-export const navLinks: NavLinkItem[] = [
-  {
-    name: 'Core Expertise',
-    dropdown: [
-      { name: 'Surface Preparation', path: '/services?id=01' },
-      { name: 'Surface Treatment', path: '/services?id=02' },
-      { name: 'Piping Systems And Integrated Solutions', path: '/services?id=03' },
-      { name: 'Structural Steel Engineering', path: '/services?id=04' },
-      { name: 'Industrial Insulation & Operations', path: '/services?id=05' },
-      { name: 'Scaffolding', path: '/services?id=06' },
-      { name: 'Electromechanical Installation & Commissioning', path: '/services?id=07' },
-      { name: 'Operational Support & Asset Management', path: '/services?id=08' },
-    ],
-  },
-  { name: 'Partner Network', path: '/partners' },
-  { name: 'Our Legacy', path: '/history' },
-  { name: 'Quality & Standards', path: '/certifications' },
+export const servicesLink: SiteLink = { label: 'Core Expertise', to: '/services' };
+
+export const serviceLinks: SiteLink[] = [
+  { label: 'Surface Preparation', to: '/services#surface-preparation' },
+  { label: 'Surface Treatment', to: '/services#surface-treatment' },
+  { label: 'Piping Systems And Integrated Solutions', to: '/services#piping' },
+  { label: 'Structural Steel Engineering', to: '/services#structural-steel' },
+  { label: 'Industrial Insulation & Operations', to: '/services#insulation' },
+  { label: 'Scaffolding', to: '/services#scaffolding' },
+  { label: 'Electromechanical Installation & Commissioning', to: '/services#electromechanical' },
+  { label: 'Operational Support & Asset Management', to: '/services#operational-support' },
 ];
 
-export const quickLinks: FooterLink[] = [
+export const pageLinks: SiteLink[] = [
+  { label: 'Partner Network', to: '/partners' },
+  { label: 'Our Legacy', to: '/history' },
+  { label: 'Quality & Standards', to: '/certifications' },
+];
+
+export const quickLinks: SiteLink[] = [
   { label: 'Home', to: '/' },
   { label: 'Core Expertise', to: '/services' },
   { label: 'Partner Network', to: '/partners' },

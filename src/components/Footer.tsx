@@ -1,96 +1,46 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { offices, quickLinks } from '../content/navigation';
+import { quickLinks } from '../content/navigation';
 import { assetPaths } from '../lib/assets';
+import OfficeList from './OfficeList';
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const yearRef = useRef<HTMLSpanElement>(null);
+
+  // Pages are built ahead of time, so the year in the HTML can be out of date by the time it is viewed.
+  useEffect(() => {
+    if (yearRef.current) yearRef.current.textContent = String(new Date().getFullYear());
+  }, []);
 
   return (
-    <footer
-      className="bg-navy-900 text-white w-full relative overflow-hidden"
-    >
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 -mr-32 -mt-32 rounded-full blur-3xl opacity-20" aria-hidden="true" />
-
-      <div
-        className="max-w-screen-2xl mx-auto px-5 sm:px-6 md:px-10 py-16 sm:py-20 lg:py-24 relative z-10"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 xl:gap-20">
-          <div className="lg:col-span-4 space-y-8 sm:space-y-10">
-            <div className="flex items-center gap-4 sm:gap-6">
-              <div
-                className="flex items-center justify-center brightness-0 invert opacity-80 w-48 sm:w-56 aspect-5/2"
-                style={{ aspectRatio: '5/2' }}
-              >
-                <img
-                  src={assetPaths.brand.logoFull}
-                  alt="ADK Co., LTD"
-                  className="block w-full h-auto object-contain"
-                  width={200}
-                  height={80}
-                  decoding="async"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-            <p className="body-lg text-white/70 leading-relaxed max-w-md italic text-sm sm:text-base">
-              A global industrial services provider specializing in high-precision engineering, infrastructure maintenance, and maritime operations across international jurisdictions.
-            </p>
-          </div>
-
-          <div className="lg:col-span-3">
-            <h3 className="label-md text-white/70 mb-6 sm:mb-8">Quick Links</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5 lg:grid-cols-1">
-              {quickLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="label-sm text-white/75 hover:text-accent transition-colors leading-relaxed inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-5">
-            <h3 className="label-md text-white/70 mb-6 sm:mb-8 uppercase italic">Global Operations</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              {offices.map((office) => (
-                <div
-                  key={office.name}
-                  className="space-y-3 p-5 sm:p-6 hover:bg-white/5 transition-all duration-500 rounded-sm bg-white/2"
-                >
-                  <div className="label-sm text-accent">{office.name}</div>
-                  <address className="text-xs sm:text-sm text-white/80 font-medium leading-relaxed not-italic">
-                    {office.address}
-                  </address>
-                  <div className="text-[10px] sm:text-[11px] text-white/70 tracking-[0.06em] leading-relaxed">
-                    {office.phone && (
-                      <a href={`tel:${office.phone.replace(/[^+\d]/g, '')}`} className="block whitespace-nowrap transition-colors hover:text-accent">
-                        Tel: {office.phone}
-                      </a>
-                    )}
-                    <a href={`mailto:${office.email}`} className="block break-all transition-colors hover:text-accent">
-                      {office.email}
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <footer className="on-dark bg-deep text-white/90">
+      <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_2.2fr] lg:gap-14 lg:py-20">
+        <div>
+          <img src={assetPaths.brand.logoMark} alt="ADK Co., LTD" width={1640} height={271} loading="lazy" className="h-9 w-auto brightness-0 invert" />
+          <p className="mt-6 max-w-sm">
+            A global industrial services provider specializing in high-precision engineering, infrastructure maintenance, and maritime operations across international jurisdictions.
+          </p>
+        </div>
+        <nav aria-labelledby="footer-links">
+          <h2 id="footer-links" className="text-xl! text-white">Quick Links</h2>
+          <ul className="mt-4">
+            {quickLinks.map((link) => (
+              <li key={link.to}><Link to={link.to} className="block py-1.5 hover:underline hover:underline-offset-4">{link.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <div className="md:col-span-2 lg:col-span-1">
+          <h2 className="text-xl! text-white">Global Operations</h2>
+          <OfficeList className="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2" />
         </div>
       </div>
-
-      <div className="bg-black/30 py-5 sm:py-6 relative z-10">
-        <div className="max-w-screen-2xl mx-auto px-5 sm:px-6 md:px-10 flex flex-col md:flex-row justify-between items-center md:items-start gap-4 sm:gap-5">
-          <p className="label-sm text-white/70 text-center md:text-left">
-            Copyright {currentYear} ADK Co., LTD. All Rights Reserved.
-          </p>
-          <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2 sm:gap-x-8" role="list" aria-label="Certifications">
-            <span className="label-sm text-white/70" role="listitem">ISO 9001:2015</span>
-            <span className="label-sm text-white/70" role="listitem">ISO 45001:2018</span>
-          </div>
+      <div className="border-t border-white/20">
+        <div className="wrap flex flex-col gap-3 py-6 text-[0.9375rem] md:flex-row md:justify-between">
+          <p>Copyright <span ref={yearRef} suppressHydrationWarning>{new Date().getFullYear()}</span> ADK Co., LTD. All Rights Reserved.</p>
+          <ul aria-label="Certifications" className="flex flex-wrap gap-x-6">
+            <li>ISO 9001:2015</li>
+            <li>ISO 45001:2018</li>
+          </ul>
         </div>
       </div>
     </footer>

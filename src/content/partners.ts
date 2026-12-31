@@ -5,7 +5,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: '1590 Energy Corp',
     logo: assetPaths.partners.logos.energy1590,
-    coverImg: assetPaths.partners.covers.energy1590,
     location: 'Philippines',
     year: '2018-Ongoing',
     category: 'Energy & Infrastructure',
@@ -20,7 +19,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'AG&P',
     logo: assetPaths.partners.logos.agnp,
-    coverImg: assetPaths.partners.covers.agp,
     location: 'Philippines / Global',
     year: '2013',
     category: 'Heavy Industry & Modular Construction',
@@ -31,7 +29,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Dubai World',
     logo: assetPaths.partners.logos.dubaiWorld,
-    coverImg: assetPaths.partners.covers.dubaiWorld,
     location: 'Dubai, UAE',
     year: '2006-2009',
     category: 'Maritime & Shipping',
@@ -45,7 +42,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Hanjin Heavy Industries',
     logo: assetPaths.partners.logos.hanjin,
-    coverImg: assetPaths.partners.covers.hanjinDetail,
     location: 'Subic, Philippines',
     year: '2010',
     category: 'Shipbuilding & Heavy Industry',
@@ -60,7 +56,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'International Maritime Industries (IMI)',
     logo: assetPaths.partners.logos.imi,
-    coverImg: assetPaths.partners.covers.imi,
     location: 'Saudi Arabia',
     year: '2025-Ongoing',
     category: 'Maritime & Offshore',
@@ -74,7 +69,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Mitsubishi Power',
     logo: assetPaths.partners.logos.mitsubishiPower,
-    coverImg: assetPaths.partners.covers.mitsubishiPower,
     location: 'Global Operations',
     year: '2014',
     category: 'Energy & Power Systems',
@@ -85,7 +79,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'JG Summit',
     logo: assetPaths.partners.logos.jgSummit,
-    coverImg: assetPaths.partners.covers.jgSummit,
     location: 'Philippines',
     year: '2014',
     category: 'Petrochemical',
@@ -100,7 +93,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Qatar Petroleum',
     logo: assetPaths.partners.logos.qatarPetroleum,
-    coverImg: assetPaths.partners.covers.qatarPetroleum,
     location: 'Qatar',
     year: '2009',
     category: 'Oil & Gas',
@@ -111,7 +103,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Siemens Energy',
     logo: assetPaths.partners.logos.siemensEnergy,
-    coverImg: assetPaths.partners.covers.siemensEnergy,
     location: 'Global',
     year: '2018-Ongoing',
     category: 'Energy Technology',
@@ -125,7 +116,6 @@ export const partnerProfiles: PartnerProfile[] = [
   {
     name: 'Shell',
     logo: assetPaths.partners.logos.shell,
-    coverImg: assetPaths.partners.covers.shell,
     location: 'Global Operations',
     year: '2014',
     category: 'Energy & Petrochemical',

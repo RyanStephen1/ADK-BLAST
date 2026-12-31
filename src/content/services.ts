@@ -1,12 +1,10 @@
-import { Award, Globe, Shield, Target, Zap } from 'lucide-react';
 import { assetPaths } from '../lib/assets';
 import type { ServiceContent } from '../types/content';
 
 export const serviceCategories: ServiceContent[] = [
   {
-    id: '01',
+    id: 'surface-preparation',
     title: 'Surface Preparation',
-    icon: Zap,
     img: assetPaths.services.surfacePreparation,
     description: 'Surface preparation is a foundational process that ensures protective coatings and repair materials form a reliable mechanical bond with steel or concrete substrates. By removing contaminants and establishing a proper profile, this step directly prevents common issues like peeling or premature corrosion, ultimately extending the service life of critical assets.',
     features: [
@@ -17,9 +15,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '02',
+    id: 'surface-treatment',
     title: 'Surface Treatment',
-    icon: Shield,
     img: assetPaths.services.surfaceTreatment,
     description: 'Sophisticated chemical and physical barrier solutions designed to protect critical industrial assets from extreme corrosive environments and chemical erosion.',
     features: [
@@ -30,9 +27,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '03',
+    id: 'piping',
     title: 'Piping Systems and Integrated Solutions',
-    icon: Target,
     img: assetPaths.services.piping,
     description: 'Certified fabrication and installation of mission-critical piping networks using advanced metallurgy and rigorous pressure-testing protocols.',
     features: [
@@ -43,9 +39,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '04',
+    id: 'structural-steel',
     title: 'Structural Steel Engineering',
-    icon: Award,
     img: assetPaths.services.structural,
     description: 'Large-scale structural fabrication and rectification services, delivering certified load-bearing frameworks for heavy industry.',
     features: [
@@ -56,9 +51,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '05',
+    id: 'insulation',
     title: 'Industrial Insulation & Operations',
-    icon: Shield,
     img: assetPaths.services.insulation,
     description: 'High-performance thermal, acoustic, and cryogenic insulation systems designed to optimize energy efficiency and operator safety across industrial complexes.',
     features: [
@@ -68,9 +62,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '06',
+    id: 'scaffolding',
     title: 'Scaffolding',
-    icon: Zap,
     img: assetPaths.services.scaffolding,
     description: 'Specialized industrial access and scaffolding solutions providing safe, load-bearing frameworks for complex maintenance and construction projects.',
     features: [
@@ -80,9 +73,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '07',
+    id: 'electromechanical',
     title: 'Electromechanical Installation & Commissioning',
-    icon: Globe,
     img: assetPaths.services.electromechanical,
     description: 'Integrated mechanical and electrical services for plant equipment installation, commissioning, and optimization.',
     features: [
@@ -92,9 +84,8 @@ export const serviceCategories: ServiceContent[] = [
     ],
   },
   {
-    id: '08',
+    id: 'operational-support',
     title: 'Operational Support & Asset Management',
-    icon: Globe,
     img: assetPaths.services.operational,
     description: 'Comprehensive asset integrity and operational support services, including rope access, NDT, and industrial cleaning, ensuring long-term asset performance and safety.',
     features: [

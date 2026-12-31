@@ -1,179 +1,184 @@
 @import "tailwindcss";
-@import "@fontsource-variable/plus-jakarta-sans/wght.css";
-@import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
 @theme {
-  --font-plus-jakarta: "Plus Jakarta Sans Variable", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-plus-jakarta);
+  --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
 
-  /* Authoritative Industrial Palette - Updated per Colorway Reference */
-  --color-primary: #0047AB;
-  /* Primary Blue from Reference */
-  --color-on-primary: #ffffff;
-  --color-primary-container: #002D62;
-  /* Secondary from Reference used as container base */
-  --color-on-primary-container: #e0e2ec;
-
-  --color-secondary: #002D62;
-  /* Secondary from Reference */
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #1b263b;
-  --color-on-secondary-container: #d8e2ff;
-
-  --color-tertiary: #00D4FF;
-  /* Tertiary Cyan from Reference */
-  --color-on-tertiary: #003544;
-  --color-tertiary-container: #004d61;
-  --color-on-tertiary-container: #00D4FF;
-
-  --color-background: #faf8ff;
-  --color-on-background: #0A1128;
-  /* Neutral from Reference */
-
-  --color-surface: #faf8ff;
-  --color-on-surface: #0A1128;
-  /* Neutral from Reference */
-  --color-on-surface-variant: #44474e;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f3f2ff;
-  --color-surface-container: #eeeeff;
-  --color-surface-container-high: #e9e7ff;
-  --color-surface-container-highest: #e3e1ff;
-
-  --color-outline: #74777f;
-  --color-outline-variant: #c4c6cf;
-
-  --color-accent: #00d0fa;
-  --color-navy-900: #141a32;
-  --color-primary-fixed-dim: #b1c5ff;
-
-  /* Elevation & Rounding */
-  --radius-default: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-4xl: 2rem;
-
-  --shadow-ambient: 0 16px 32px 0 rgba(20, 26, 50, 0.06);
-
-  --animate-marquee: marquee 80s linear infinite;
-
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(-50%);
-    }
-  }
+  /* Navy and blue come from the logo; primer is red-oxide paint and is reserved for actions. */
+  --color-ink: #161d38;
+  --color-navy: #29386e;
+  --color-deep: #1b2650;
+  --color-blue: #2466a6;
+  --color-steel: #e6eaed;
+  --color-line: #c8cfd6;
+  --color-muted: #4b5468;
+  --color-primer: #a53e27;
+  --color-primer-dark: #83301d;
 }
 
-@layer components {
-  .glass-nav {
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .industrial-gradient {
-    background: linear-gradient(135deg, #001e4d 0%, #00327d 100%);
-  }
-
-  .heading-tight {
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-
-  .label-lg {
-    font-size: 0.875rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-weight: 700;
-  }
-
-  .label-md {
-    font-size: 0.75rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-weight: 700;
-  }
-
-  .label-sm {
-    font-size: 0.6875rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-weight: 700;
-  }
-
-  .border-subtle {
-    border-color: rgba(0, 0, 0, 0.05);
-  }
-
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+/* Position of the leading edge of the stripe cut, so it can be animated. */
+@property --cut {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
-@layer components {
-  .glass {
-    @apply border border-white/30 bg-white/20 backdrop-blur-xl;
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+@keyframes cut-in {
+  from {
+    --cut: 75%;
   }
-
-  .glass-dark {
-    @apply border border-white/10 bg-navy-900/40 shadow-2xl backdrop-blur-xl;
-  }
-
-  .text-gradient {
-    @apply bg-linear-to-r from-navy-900 to-accent bg-clip-text text-transparent;
-  }
-}
-
-
-
-/* Prevent layout shifts */
-html {
-  font-size: 16px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  @apply bg-white text-navy-900;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 @layer base {
-  /* Tight tracking on headings otherwise closes up the gaps between words */
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-white text-ink;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
   h1,
   h2,
   h3 {
-    word-spacing: 0.1em;
+    font-stretch: 112%;
+    font-weight: 650;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 4.6vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.625rem);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 3px solid var(--color-blue);
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px var(--color-on-background);
+  }
+
+  .on-dark :focus-visible {
+    outline-color: white;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  .band {
+    padding-block: clamp(4rem, 8vw, 7.5rem);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.75rem;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+
+  .btn-primary {
+    @apply bg-primer text-white hover:bg-primer-dark;
+  }
+
+  .btn-outline {
+    @apply border-2 border-navy text-navy hover:bg-navy hover:text-white;
+  }
+
+  /* Small line above a heading. Sentence case as written in the content: never force capitals. */
+  .kicker {
+    @apply mb-4 font-semibold text-blue;
+  }
+
+  .on-dark .kicker {
+    @apply text-white/90;
+  }
+
+  .link {
+    @apply font-semibold text-blue underline decoration-1 underline-offset-4 hover:text-ink hover:decoration-2;
+  }
+
+  /*
+   * Photo edge cut by slanted bars at the same 21.6 degree lean as the strokes in the logo.
+   * 36.8cqh puts the cut exactly on the bottom-left corner whatever the frame's proportions.
+   */
+  .stripe-frame {
+    container-type: size;
+  }
+
+  .stripe-cut {
+    --edge: calc(36.8cqh + var(--cut));
+    --bar: clamp(0.5rem, 1.9cqw, 1.125rem);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(
+      111.6deg,
+      transparent 0 calc(var(--edge) + var(--bar)),
+      #000 0 calc(var(--edge) + var(--bar) * 1.6),
+      transparent 0 calc(var(--edge) + var(--bar) * 2.8),
+      #000 0 calc(var(--edge) + var(--bar) * 4.2),
+      transparent 0 calc(var(--edge) + var(--bar) * 5.4),
+      #000 0 calc(var(--edge) + var(--bar) * 7.6),
+      transparent 0 calc(var(--edge) + var(--bar) * 8.8),
+      #000 0
+    );
+    animation: cut-in 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .field {
+    @apply w-full border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/80;
+    min-height: 3.25rem;
+    border-bottom-width: 2px;
+  }
+
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23161d38' stroke-width='2'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+  }
+
+  .field:focus {
+    @apply border-blue;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   ::before,
   ::after {
