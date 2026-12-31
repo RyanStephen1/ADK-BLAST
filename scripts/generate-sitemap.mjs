@@ -8,7 +8,7 @@ const projectRoot = path.resolve(__dirname, '..');
 const galleriesRoot = path.join(projectRoot, 'public', 'assets', 'engagement-galleries');
 const outputFile = path.join(projectRoot, 'public', 'sitemap.xml');
 
-const BASE_URL = 'https://adknprotech.com';
+const BASE_URL = 'https://www.adknprotech.com';
 
 const staticRoutes = [
   '/',

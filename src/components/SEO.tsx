@@ -22,8 +22,8 @@ const SEO: React.FC<SEOProps> = ({
   canonicalUrl,
   noIndex = false,
 }) => {
-  const url = canonicalUrl || `https://adknprotech.com${path}`;
-  const defaultImage = "https://adknprotech.com/assets/og-image.jpg";
+  const url = canonicalUrl || `https://www.adknprotech.com${path}`;
+  const defaultImage = "https://www.adknprotech.com/assets/og-image.jpg";
 
   return (
     <Head>

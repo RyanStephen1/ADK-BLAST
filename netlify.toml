@@ -3,8 +3,8 @@
   publish = "dist"
 
 [[redirects]]
-  from = "https://www.adknprotech.com/*"
-  to = "https://adknprotech.com/:splat"
+  from = "https://adknprotech.com/*"
+  to = "https://www.adknprotech.com/:splat"
   status = 301
   force = true
 
