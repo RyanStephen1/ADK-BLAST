@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion as m, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { Mail, Phone, Paperclip, Globe, Zap } from 'lucide-react';
+import { ChevronDown, Mail, Phone, Paperclip, Globe, Zap } from 'lucide-react';
+import { Head } from 'vite-react-ssg';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
 import { homeCompetencies, homeHeroBackgrounds, homePartnerLogos, homeValues } from '../content/home';
@@ -9,6 +10,7 @@ import {
   defaultContactService,
   defaultSpecialization,
   getSpecializationOptions,
+  maxAttachmentSizeMb,
   normalizeServiceQuery,
   resolveSpecialization,
 } from '../lib/contact';
@@ -19,6 +21,8 @@ const HomePage: React.FC = () => {
   const [bgIndex, setBgIndex] = useState(0);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const timer = setInterval(() => {
       setBgIndex((prev) => (prev + 1) % homeHeroBackgrounds.length);
     }, 5000);
@@ -33,43 +37,35 @@ const HomePage: React.FC = () => {
     message: string;
     file: File | null;
     consent: boolean;
-  }>(() => {
-    if (typeof window === 'undefined') {
-      return { name: '', email: '', service: defaultContactService, specialization: defaultSpecialization, message: '', file: null, consent: false };
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const requestedService = params.get('service');
-    const normalizedService = requestedService ? normalizeServiceQuery(requestedService) : defaultContactService;
-    const requestedSpecialization = params.get('specialization');
-
-    return {
-      name: '',
-      email: '',
-      service: normalizedService,
-      specialization: requestedSpecialization ? resolveSpecialization(normalizedService, requestedSpecialization) : defaultSpecialization,
-      message: '',
-      file: null,
-      consent: false,
-    };
+  }>({
+    name: '',
+    email: '',
+    service: defaultContactService,
+    specialization: defaultSpecialization,
+    message: '',
+    file: null,
+    consent: false,
   });
 
-  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(() => {
-    if (typeof window === 'undefined') {
-      return 'idle';
-    }
-
-    return new URLSearchParams(window.location.search).get('success') === 'true' ? 'success' : 'idle';
-  });
+  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [fileError, setFileError] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Apply ?service=... from quote links after hydration, so the first render matches the prerendered HTML.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const successParam = params.get('success');    if (successParam === 'true') {
-      window.history.replaceState({}, '', import.meta.env.BASE_URL);
-    }
+    const requestedService = params.get('service');
+    if (!requestedService) return;
 
+    const service = normalizeServiceQuery(requestedService);
+    setContactForm((prev) => ({
+      ...prev,
+      service,
+      specialization: resolveSpecialization(service, params.get('specialization')),
+    }));
+  }, [location.search]);
+
+  useEffect(() => {
     if (location.hash === '#contact') {
       const scrollTimer = setTimeout(() => {
         requestAnimationFrame(() => {
@@ -118,8 +114,8 @@ const HomePage: React.FC = () => {
       return;
     }
 
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      setFileError('File size must be under 10MB');
+    if (selectedFile.size > maxAttachmentSizeMb * 1024 * 1024) {
+      setFileError(`File size must be under ${maxAttachmentSizeMb}MB`);
       setContactForm(prev => ({ ...prev, file: null }));
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -133,10 +129,12 @@ const HomePage: React.FC = () => {
 
   const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (formStatus === 'loading') return;
+    const website = String(new FormData(e.currentTarget).get('website') ?? '');
 
     if (fileError) {
       setFormStatus('error');
-      setErrorMessage('Attachment must be under 10MB before submitting.');
+      setErrorMessage(`Attachment must be under ${maxAttachmentSizeMb}MB before submitting.`);
       return;
     }
 
@@ -151,6 +149,7 @@ const HomePage: React.FC = () => {
       formData.set('specialization', contactForm.specialization);
       formData.set('message', contactForm.message);
       formData.set('consent', String(contactForm.consent));
+      formData.set('website', website);
 
       if (contactForm.file) {
         formData.set('attachment', contactForm.file);
@@ -196,8 +195,18 @@ const HomePage: React.FC = () => {
         keywords="industrial services Jubail, engineering products KSA, surface treatment Saudi Arabia, maritime excellence Jubail, ADK Jubail"
         path="/"
       />
+      <Head>
+        <link
+          rel="preload"
+          as="image"
+          href={homeHeroBackgrounds[0].src}
+          imageSrcSet={homeHeroBackgrounds[0].srcSet}
+          imageSizes="100vw"
+          fetchPriority="high"
+        />
+      </Head>
 
-      <main>
+      <div>
         {/* Hero Section */}
         <section
           className="relative flex h-[100svh] min-h-[700px] items-center overflow-hidden bg-[#0A1128] lg:min-h-[780px]"
@@ -220,8 +229,8 @@ const HomePage: React.FC = () => {
                 fetchPriority={bgIndex === 0 ? 'high' : 'low'}
                 loading={bgIndex === 0 ? 'eager' : 'lazy'}
                 decoding="async"
-                width={1346}
-                height={757}
+                width={homeHeroBackgrounds[bgIndex].width}
+                height={homeHeroBackgrounds[bgIndex].height}
                 style={{
                   contain: 'layout strict',
                   width: '100%',
@@ -243,7 +252,7 @@ const HomePage: React.FC = () => {
                 transition={{ duration: 0.5, ease: 'easeOut' }}
                 className="mb-8 flex flex-wrap items-center gap-3 sm:mb-10 sm:gap-4"
               >
-                <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-widest text-white/30 sm:gap-4 sm:text-[10px]">
+                <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-widest text-white/70 sm:gap-4 sm:text-[10px]">
                   <AnimatePresence mode="wait">
                     <m.span
                       key={bgIndex}
@@ -251,7 +260,7 @@ const HomePage: React.FC = () => {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="text-primary font-bold"
+                      className="text-accent font-bold"
                     >
                       {(bgIndex + 1).toString().padStart(2, '0')}
                     </m.span>
@@ -260,18 +269,18 @@ const HomePage: React.FC = () => {
                   <span>{homeHeroBackgrounds.length.toString().padStart(2, '0')}</span>
                 </div>
                 <span className="h-px w-10 bg-primary/30 sm:w-12" aria-hidden="true"></span>
-                <span className="label-md text-on-primary/60">Engineering Excellence since 1985</span>
+                <span className="label-md text-on-primary/80">Engineering Excellence since 1985</span>
               </m.div>
               <m.h1
-                initial={{ opacity: 0, y: 10 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: 'easeOut' }}
                 className="mb-8 max-w-3xl text-5xl font-black uppercase italic leading-[0.9] tracking-tight text-white sm:text-6xl md:mb-10 md:text-7xl xl:text-8xl"
               >
-                Industrial Precision. <br /><span className="text-white/40">Global Trust.</span>
+                Industrial Precision. <br /><span className="text-white/60">Global Trust.</span>
               </m.h1>
               <m.p
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
                 className="mb-10 max-w-2xl border-l border-white/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:mb-14 md:pl-8 lg:text-xl"
@@ -279,7 +288,7 @@ const HomePage: React.FC = () => {
                 Defining the standard of reliability in maritime and heavy industrial sectors through architectural precision and engineering foresight.
               </m.p>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link to="/services" className="inline-flex min-h-12 items-center justify-center bg-primary px-6 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-primary transition-all hover:bg-primary hover:text-white sm:px-10 md:px-12 md:py-5">Our Capabilities</Link>
+                <Link to="/services" className="inline-flex min-h-12 items-center justify-center bg-primary px-6 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-primary transition-all hover:bg-white hover:text-on-background sm:px-10 md:px-12 md:py-5">Our Capabilities</Link>
                 <Link to="/history" className="inline-flex min-h-12 items-center justify-center bg-white/10 px-6 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-all hover:bg-primary hover:text-white sm:px-10 md:px-12 md:py-5">Our Journey</Link>
               </div>
             </div>
@@ -290,16 +299,16 @@ const HomePage: React.FC = () => {
         <section className="bg-on-background py-14 sm:py-16 md:py-20">
           <div className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-8 px-4 text-center uppercase tracking-[0.2em] sm:grid-cols-3 sm:gap-10 sm:px-6 md:px-8 md:text-left xl:px-10">
             <div>
-              <div className="text-4xl font-extrabold text-white mb-2">40<span className="text-primary">+</span></div>
-              <div className="text-[9px] font-bold text-white/70">Years of Leadership</div>
+              <div className="text-4xl font-extrabold text-white mb-2">40<span className="text-accent">+</span></div>
+              <div className="text-[11px] font-bold text-white/80">Years of Leadership</div>
             </div>
             <div>
-              <div className="text-4xl font-extrabold text-white mb-2">350<span className="text-primary">+</span></div>
-              <div className="text-[9px] font-bold text-white/70">Completed Projects</div>
+              <div className="text-4xl font-extrabold text-white mb-2">350<span className="text-accent">+</span></div>
+              <div className="text-[11px] font-bold text-white/80">Completed Projects</div>
             </div>
             <div>
-              <div className="text-4xl font-extrabold text-white mb-2">100<span className="text-primary">%</span></div>
-              <div className="text-[9px] font-bold text-white/70">Safety Record</div>
+              <div className="text-4xl font-extrabold text-white mb-2">100<span className="text-accent">%</span></div>
+              <div className="text-[11px] font-bold text-white/80">Safety Record</div>
             </div>
           </div>
         </section>
@@ -335,14 +344,14 @@ const HomePage: React.FC = () => {
                 {/* Technical Data Points */}
                 <div className="grid grid-cols-1 gap-8 border-t border-outline-variant/20 pt-8 sm:grid-cols-2 sm:gap-10">
                   <div className="space-y-4">
-                    <div className="label-md text-primary opacity-60">Global Reach</div>
+                    <div className="label-md text-primary">Global Reach</div>
                     <div className="space-y-1">
                       <div className="text-3xl font-black text-on-background tracking-tighter">13+</div>
                       <div className="label-sm text-on-surface-variant font-medium">Nations Reached For Projects</div>
                     </div>
                   </div>
                   <div className="space-y-4">
-                    <div className="label-md text-primary opacity-60">Infrastructure</div>
+                    <div className="label-md text-primary">Infrastructure</div>
                     <div className="space-y-1">
                       <div className="text-3xl font-black tracking-tighter text-on-background">50K SQM</div>
                       <div className="label-sm text-on-surface-variant font-medium">Fabrication Capacity</div>
@@ -418,10 +427,6 @@ const HomePage: React.FC = () => {
 
         {/* Competencies Section - Refined for Uniformity and Clarity */}
         <section className="relative overflow-hidden bg-white py-20 sm:py-24 md:py-32 xl:py-36">
-          {/* Section ID or Coordinate Detail */}
-          <div className="absolute top-24 right-10 label-sm text-primary/20 rotate-90 origin-right hidden xl:block">
-       </div>
-
           <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
             <div className="mb-14 max-w-5xl sm:mb-16 md:mb-20 xl:mb-24">
               <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] lg:gap-16">
@@ -453,13 +458,13 @@ const HomePage: React.FC = () => {
                     imgClassName="transition-transform duration-700 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-linear-to-t from-on-background/90 via-on-background/20 to-on-background/5"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-on-background/90 via-on-background/60 to-on-background/5"></div>
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0)_70%)]"></div>
                   <div className="absolute inset-y-0 left-4 w-px bg-white/5 sm:left-5"></div>
                   <div className="absolute bottom-8 left-6 right-6 h-px bg-white/5 sm:bottom-10 sm:left-8 sm:right-8"></div>
 
                   <div className="relative flex h-full flex-col justify-end p-6 sm:p-8 md:p-10">
-                    <div className="mb-4 text-[10px] font-black tracking-[0.28em] text-primary sm:mb-6 sm:text-[11px]">
+                    <div className="mb-4 text-[10px] font-black tracking-[0.28em] text-accent sm:mb-6 sm:text-[11px]">
                       {comp.displayId}
                     </div>
 
@@ -475,9 +480,9 @@ const HomePage: React.FC = () => {
                     <div className="mt-8">
                       <Link
                         to={`/services?id=${comp.displayId}`}
-                        className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.24em] text-white transition-colors hover:text-primary"
+                        className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.24em] text-white transition-colors hover:text-accent"
                       >
-                        Learn More
+                        Learn More<span className="sr-only"> about {comp.title}</span>
                         <span aria-hidden="true">→</span>
                       </Link>
                     </div>
@@ -496,13 +501,8 @@ const HomePage: React.FC = () => {
           </div>
 
           <div className="relative flex overflow-hidden group">
-            <m.div
-              className="flex gap-8 items-center whitespace-nowrap px-6"
-              animate={{ x: ["0%", "-50%"] }}
-              transition={{ duration: 80, repeat: Infinity, ease: "linear" }}
-              aria-hidden="true"
-            >
-              {[...homePartnerLogos, ...homePartnerLogos].map((logo, i) => {
+            <div className="flex w-max items-center animate-marquee group-hover:[animation-play-state:paused]">
+              {[...homePartnerLogos, ...homePartnerLogos].map(({ src: logo, name }, i) => {
                 const isBigLogo =
                   logo.includes('1590') ||
                   logo.includes('siemens') ||
@@ -513,12 +513,13 @@ const HomePage: React.FC = () => {
                 return (
                   <div
                     key={i}
-                    className="flex h-24 w-52 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-3 shadow-ambient transition-all duration-500 hover:scale-105 sm:h-28 sm:w-64 sm:p-4 md:h-32 md:w-72 md:p-5"
+                    aria-hidden={i >= homePartnerLogos.length || undefined}
+                    className="mr-8 flex h-24 w-52 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-3 shadow-ambient transition-all duration-500 hover:scale-105 sm:h-28 sm:w-64 sm:p-4 md:h-32 md:w-72 md:p-5"
                     style={{ aspectRatio: '200/96' }}
                   >
                     <img
                       src={logo}
-                      alt="Partner Brand"
+                      alt={name}
                       className={`max-h-full max-w-full object-contain transition-transform duration-500 ${isBigLogo ? 'scale-150' : ''}`}
                       width={200}
                       height={80}
@@ -529,7 +530,7 @@ const HomePage: React.FC = () => {
                   </div>
                 );
               })}
-            </m.div>
+            </div>
 
             {/* Gradient Edge Masks */}
             <div className="absolute bottom-0 left-0 top-0 z-20 w-32 bg-linear-to-r from-on-background via-on-background/80 to-transparent pointer-events-none sm:w-48 md:w-80" aria-hidden="true" />
@@ -575,7 +576,7 @@ const HomePage: React.FC = () => {
                     </div>
 
                     <h3 className="mb-4 text-lg font-black uppercase tracking-tight text-on-background group-hover:text-primary transition-colors sm:text-xl">{v.title}</h3>
-                    <p className="text-on-surface-variant text-[11px] leading-relaxed font-medium uppercase tracking-[0.05em]">{v.desc}</p>
+                    <p className="text-on-surface-variant text-sm leading-relaxed">{v.desc}</p>
 
                     {/* Glowing Primary Footer Accent */}
                     <div className="absolute bottom-0 left-0 h-1 w-0 bg-primary shadow-[0_0_15px_rgba(0,71,171,0.3)] transition-all duration-700 group-hover:w-full"></div>
@@ -609,8 +610,8 @@ const HomePage: React.FC = () => {
                       <Mail className="h-6 w-6 text-accent group-hover:text-navy-900" />
                     </div>
                     <div>
-                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/50 sm:mb-3">Email Us</div>
-                      <div className="text-base font-bold tracking-tight text-white sm:text-lg xl:text-xl">sales@adknprotech.com</div>
+                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/75 sm:mb-3">Email Us</div>
+                      <a href="mailto:sales@adknprotech.com" className="break-all text-base font-bold tracking-tight text-white transition-colors hover:text-accent sm:text-lg xl:text-xl">sales@adknprotech.com</a>
                     </div>
                   </div>
 
@@ -619,8 +620,8 @@ const HomePage: React.FC = () => {
                       <Phone className="h-6 w-6 text-accent group-hover:text-navy-900" />
                     </div>
                     <div>
-                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/50 sm:mb-3">Call Us</div>
-                      <div className="text-base font-bold tracking-tight text-white sm:text-lg xl:text-xl">+966 62513827</div>
+                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/75 sm:mb-3">Call Us</div>
+                      <a href="tel:+96662513827" className="text-base font-bold tracking-tight text-white transition-colors hover:text-accent sm:text-lg xl:text-xl">+966 62513827</a>
                     </div>
                   </div>
                 </div>
@@ -631,7 +632,7 @@ const HomePage: React.FC = () => {
             <div className="bg-white p-6 sm:p-8 md:p-12 xl:p-20 lg:w-7/12">
               <div className="max-w-xl">
                 {formStatus === 'success' ? (
-                  <div className="space-y-6 py-14 text-center sm:space-y-8 sm:py-20">
+                  <div role="status" className="space-y-6 py-14 text-center sm:space-y-8 sm:py-20">
                     <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto">
                       <Zap size={40} />
                     </div>
@@ -639,7 +640,7 @@ const HomePage: React.FC = () => {
                       <h3 className="text-3xl font-black uppercase italic tracking-tighter">Inquiry Received</h3>
                       <p className="body-md text-on-surface-variant max-w-xs mx-auto">Our experts will review your request and contact you as soon as possible.</p>
                     </div>
-                    <button onClick={() => setFormStatus('idle')} className="text-primary font-bold uppercase tracking-widest text-xs border-b border-primary pb-1">Submit Another Inquiry</button>
+                    <button type="button" onClick={() => setFormStatus('idle')} className="text-primary font-bold uppercase tracking-widest text-xs border-b border-primary pb-1">Submit Another Inquiry</button>
                   </div>
                 ) : (
                   <form
@@ -648,24 +649,26 @@ const HomePage: React.FC = () => {
                     className="space-y-8 sm:space-y-10 md:space-y-12"
                   >
                     {formStatus === 'error' && (
-                      <div className="bg-red-50 text-red-700 p-4 text-xs font-bold uppercase tracking-widest border-l-2 border-red-500">
+                      <div role="alert" className="bg-red-50 text-red-700 p-4 text-xs font-bold uppercase tracking-widest border-l-2 border-red-500">
                         {errorMessage || 'Submission blocked. Please review the form or contact us directly at sales@adknprotech.com.'}
                       </div>
                     )}
 
                     <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12">
                       <div className="relative group">
-                        <label className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Full Name</label>
+                        <label htmlFor="contact-name" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Full Name</label>
                         <div className="relative">
                           <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                          <input name="name" value={contactForm.name} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest transition-all" placeholder="Enter full name" type="text" />
+                          <input id="contact-name" autoComplete="name" maxLength={200} name="name" value={contactForm.name} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold text-sm tracking-wide transition-all" placeholder="Enter full name" type="text" />
                         </div>
                       </div>
                       <div className="relative group">
-                        <label className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Work Email</label>
+                        <label htmlFor="contact-email" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Work Email</label>
                         <div className="relative">
                           <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
                           <input
+                            id="contact-email"
+                            maxLength={200}
                             name="email"
                             value={contactForm.email}
                             onChange={handleInputChange}
@@ -675,7 +678,7 @@ const HomePage: React.FC = () => {
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck={false}
-                            className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold text-sm tracking-widest transition-all"
+                            className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold text-sm tracking-wide transition-all"
                             placeholder="Enter work email"
                             type="email"
                           />
@@ -687,7 +690,7 @@ const HomePage: React.FC = () => {
                       <label htmlFor="service-select" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Primary Technical Service</label>
                       <div className="relative">
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <select id="service-select" name="service" value={contactForm.service} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer">
+                        <select id="service-select" name="service" value={contactForm.service} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer pr-14">
                           <option>Surface Preparation</option>
                           <option>Surface Treatment</option>
                           <option>Piping Systems</option>
@@ -697,6 +700,7 @@ const HomePage: React.FC = () => {
                           <option>Electromechanical</option>
                           <option>Operational Support</option>
                         </select>
+                        <ChevronDown size={18} className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
                       </div>
                     </div>
 
@@ -704,20 +708,26 @@ const HomePage: React.FC = () => {
                       <label htmlFor="specialization-select" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Specialization</label>
                       <div className="relative">
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <select id="specialization-select" name="specialization" value={contactForm.specialization} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer">
+                        <select id="specialization-select" name="specialization" value={contactForm.specialization} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer pr-14">
                           {specializationOptions.map((option) => (
                             <option key={option}>{option}</option>
                           ))}
                         </select>
+                        <ChevronDown size={18} className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
                       </div>
                     </div>
 
                     <div className="relative group">
-                      <label className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Project Overview</label>
+                      <label htmlFor="contact-message" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Project Overview</label>
                       <div className="relative">
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <textarea name="message" value={contactForm.message} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest resize-none min-h-[120px]" placeholder="Describe your technical requirements..."></textarea>
+                        <textarea id="contact-message" maxLength={10000} name="message" value={contactForm.message} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-medium text-sm leading-relaxed resize-y min-h-[140px]" placeholder="Describe your technical requirements..."></textarea>
                       </div>
+                    </div>
+
+                    {/* Honeypot for bots; hidden from people and assistive tech */}
+                    <div className="hidden" aria-hidden="true">
+                      <input type="text" name="website" tabIndex={-1} autoComplete="off" />
                     </div>
 
                     <div className="space-y-6">
@@ -731,30 +741,30 @@ const HomePage: React.FC = () => {
                           required
                           className="mt-1 h-4 w-4 rounded border-none bg-surface-container-low text-primary focus:ring-0 cursor-pointer"
                         />
-                        <label htmlFor="consent" className="text-[11px] leading-relaxed text-on-surface-variant font-medium uppercase tracking-wider cursor-pointer">
+                        <label htmlFor="consent" className="text-xs leading-relaxed text-on-surface-variant font-medium cursor-pointer">
                           I hereby declare my consent for the processing of my personal data for the purpose of this technical inquiry, in accordance with the <Link to="/privacy-policy" className="text-primary font-bold hover:underline underline-offset-4">Privacy Policy</Link>.
                         </label>
                       </div>
                     </div>
 
                     <div className="flex flex-col items-stretch gap-6 pt-4 sm:pt-6 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12 md:pt-8">
-                      <label className="group/file flex cursor-pointer items-start gap-4 text-primary transition-all hover:text-on-background sm:items-center sm:gap-5">
+                      <label className="group/file relative flex rounded-sm focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent cursor-pointer items-start gap-4 text-primary transition-all hover:text-on-background sm:items-center sm:gap-5">
                         <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/10 bg-primary/5 transition-all group-hover/file:bg-primary group-hover/file:text-white sm:h-12 sm:w-12">
                           <Paperclip size={20} />
                         </div>
                         <div className="space-y-1">
                           <span className="label-md block break-all text-on-surface">{contactForm.file ? contactForm.file.name : 'Attach Technical Files'}</span>
-                          <span className="text-xs uppercase tracking-tighter text-on-surface-variant sm:text-[14px]">PDF / DWG / STEP MAX 10MB</span>
+                          <span className="text-xs uppercase tracking-tighter text-on-surface-variant sm:text-[14px]">PDF / DWG / STEP MAX {maxAttachmentSizeMb}MB</span>
                         </div>
-                        <input ref={fileInputRef} type="file" name="attachment" accept=".pdf,.dwg,.step,.stp" className="hidden" onChange={handleFileChange} />
+                        <input ref={fileInputRef} type="file" name="attachment" accept=".pdf,.dwg,.step,.stp" className="sr-only" onChange={handleFileChange} />
                       </label>
 
-                      <button className="w-full rounded-sm bg-primary px-8 py-4 text-sm font-black uppercase tracking-widest text-on-primary shadow-xl transition-all hover:-translate-y-1 hover:bg-on-background md:w-auto md:px-12 md:py-5 lg:px-16 lg:py-6" type="submit">
-                        {formStatus === 'loading' ? 'Transmitting...' : 'Submit Inquiry'}
+                      <button disabled={formStatus === 'loading'} className="w-full rounded-sm bg-primary disabled:cursor-wait disabled:opacity-60 px-8 py-4 text-sm font-black uppercase tracking-widest text-on-primary shadow-xl transition-all hover:-translate-y-1 hover:bg-on-background md:w-auto md:px-12 md:py-5 lg:px-16 lg:py-6" type="submit">
+                        {formStatus === 'loading' ? 'Sending...' : 'Submit Inquiry'}
                       </button>
                     </div>
                     {fileError && (
-                      <div className="text-xs font-bold uppercase tracking-widest text-red-600">
+                      <div role="alert" className="text-xs font-bold uppercase tracking-widest text-red-600">
                         {fileError}
                       </div>
                     )}
@@ -770,12 +780,12 @@ const HomePage: React.FC = () => {
         <section className="industrial-gradient relative overflow-hidden py-20 text-center sm:py-24 md:py-32">
           <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 md:px-8 xl:px-10">
             <h2 className="mb-10 text-3xl font-extrabold uppercase italic tracking-tighter text-white sm:text-4xl md:mb-12 md:text-5xl lg:mb-14 lg:text-6xl">Precision-Built for the World's Harshest Environments.</h2>
-            <Link to="/#contact" className="inline-flex min-h-12 items-center justify-center bg-white px-8 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-background transition-all hover:bg-primary">Start a Conversation</Link>
+            <Link to="/#contact" className="inline-flex min-h-12 items-center justify-center bg-white px-8 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-background transition-all hover:bg-primary hover:text-white">Start a Conversation</Link>
           </div>
-          <div className="absolute -bottom-10 right-0 select-none text-[8rem] font-black leading-none text-white/5 sm:-bottom-16 sm:text-[12rem] lg:-right-20 lg:-bottom-20 lg:text-[20rem]">ADK</div>
+          <div className="absolute -bottom-10 right-0 select-none text-[8rem] font-black leading-none text-white/5 sm:-bottom-16 sm:text-[12rem] lg:-right-20 lg:-bottom-20 lg:text-[20rem]" aria-hidden="true">ADK</div>
         </section>
-      </main>
-    </div >
+      </div>
+    </div>
   );
 };
 

@@ -92,6 +92,6 @@ export interface FooterLink {
 export interface OfficeLocation {
   name: string;
   address: string;
-  details: string;
-  extra?: string;
+  phone?: string;
+  email: string;
 }

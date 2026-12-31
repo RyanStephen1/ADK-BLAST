@@ -1,6 +1,9 @@
 export const defaultContactService = 'Surface Preparation';
 export const defaultSpecialization = 'General';
 
+/** Vercel rejects request bodies over 4.5 MB, so keep in sync with api/contact.ts and stay below that. */
+export const maxAttachmentSizeMb = 4;
+
 export const serviceOptionMap: Record<string, string> = {
   'surface preparation': 'Surface Preparation',
   'surface treatment': 'Surface Treatment',
@@ -25,8 +28,8 @@ export const specializationOptionsMap: Record<string, string[]> = {
   'Surface Treatment': [
     'Industrial Coating Solutions',
     'Thermal Spray Aluminum (TSA)',
-    'Intumescent Fireproofing',
-    'Polyurea Waterproofing',
+    'Fireproofing',
+    'Waterproofing',
   ],
   'Piping Systems': [
     'Custom Spool Fabrication',
@@ -38,7 +41,7 @@ export const specializationOptionsMap: Record<string, string[]> = {
     'Structural Rectification',
     'Advanced Fabrication',
     'Precision Structural Engineering',
-    'Ship Haul Repair',
+    'Ship Hull Repair',
   ],
   'Industrial Insulation': [
     'Thermal Barrier Systems',
@@ -64,7 +67,7 @@ export const specializationOptionsMap: Record<string, string[]> = {
 
 export const normalizeServiceQuery = (service: string | null) => {
   if (!service) return defaultContactService;
-  return serviceOptionMap[decodeURIComponent(service).toLowerCase()] ?? defaultContactService;
+  return serviceOptionMap[service.toLowerCase()] ?? defaultContactService;
 };
 
 export const getSpecializationOptions = (service: string) => [
@@ -74,8 +77,7 @@ export const getSpecializationOptions = (service: string) => [
 
 export const resolveSpecialization = (service: string, specialization: string | null) => {
   if (!specialization) return defaultSpecialization;
-  const decoded = decodeURIComponent(specialization);
-  return specializationOptionsMap[service]?.includes(decoded) ? decoded : defaultSpecialization;
+  return specializationOptionsMap[service]?.includes(specialization) ? specialization : defaultSpecialization;
 };
 
 export const getRfqLink = (serviceTitle: string, specialization?: string) => {

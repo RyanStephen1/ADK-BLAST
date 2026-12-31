@@ -8,7 +8,6 @@ const Footer = () => {
   return (
     <footer
       className="bg-navy-900 text-white w-full relative overflow-hidden"
-      role="contentinfo"
     >
       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 -mr-32 -mt-32 rounded-full blur-3xl opacity-20" aria-hidden="true" />
 
@@ -34,18 +33,18 @@ const Footer = () => {
               </div>
             </div>
             <p className="body-lg text-white/70 leading-relaxed max-w-md italic text-sm sm:text-base">
-              A Global industrial services provider specializing in high-precision engineering, infrastructure maintenance, and maritime operations across international jurisdictions.
+              A global industrial services provider specializing in high-precision engineering, infrastructure maintenance, and maritime operations across international jurisdictions.
             </p>
           </div>
 
           <div className="lg:col-span-3">
             <h3 className="label-md text-white/70 mb-6 sm:mb-8">Quick Links</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5 lg:grid-cols-1" role="list">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5 lg:grid-cols-1">
               {quickLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="label-sm text-white/60 hover:text-primary transition-colors leading-relaxed inline-block"
+                    className="label-sm text-white/75 hover:text-accent transition-colors leading-relaxed inline-block"
                   >
                     {link.label}
                   </Link>
@@ -66,14 +65,15 @@ const Footer = () => {
                   <address className="text-xs sm:text-sm text-white/80 font-medium leading-relaxed not-italic">
                     {office.address}
                   </address>
-                  <div className="text-[10px] sm:text-[11px] text-white/70 tracking-[0.16em] leading-relaxed break-all sm:break-normal">
-                    {office.details}
-                    {office.extra ? (
-                      <>
-                        <span className="mx-2 hidden sm:inline" aria-hidden="true">|</span>
-                        <span className="block sm:inline">{office.extra}</span>
-                      </>
-                    ) : null}
+                  <div className="text-[10px] sm:text-[11px] text-white/70 tracking-[0.06em] leading-relaxed">
+                    {office.phone && (
+                      <a href={`tel:${office.phone.replace(/[^+\d]/g, '')}`} className="block whitespace-nowrap transition-colors hover:text-accent">
+                        Tel: {office.phone}
+                      </a>
+                    )}
+                    <a href={`mailto:${office.email}`} className="block break-all transition-colors hover:text-accent">
+                      {office.email}
+                    </a>
                   </div>
                 </div>
               ))}
@@ -89,7 +89,7 @@ const Footer = () => {
           </p>
           <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2 sm:gap-x-8" role="list" aria-label="Certifications">
             <span className="label-sm text-white/70" role="listitem">ISO 9001:2015</span>
-            <span className="label-sm text-white/70" role="listitem">ISO 14001:2015</span>
+            <span className="label-sm text-white/70" role="listitem">ISO 45001:2018</span>
           </div>
         </div>
       </div>

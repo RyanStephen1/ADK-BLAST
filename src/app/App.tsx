@@ -1,22 +1,30 @@
-import { HelmetProvider } from 'react-helmet-async';
-import { LazyMotion, domAnimation } from 'framer-motion';
+import { Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { Outlet } from 'react-router-dom';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import { Outlet } from 'react-router-dom';
+import ScrollToTop from '../components/ScrollToTop';
 
 function App() {
   return (
-    <HelmetProvider>
-      <LazyMotion features={domAnimation} strict>
-        <div className="flex flex-col min-h-screen font-sans">
-          <Navbar />
-          <main id="main-content" role="main" className="grow" tabIndex={-1}>
+    <MotionConfig reducedMotion="user">
+      <div className="flex flex-col min-h-screen font-sans">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-300 focus:rounded-sm focus:bg-primary focus:px-6 focus:py-3 focus:font-bold focus:text-white"
+        >
+          Skip to main content
+        </a>
+        <ScrollToTop />
+        <Navbar />
+        <main id="main-content" className="grow outline-none" tabIndex={-1}>
+          <Suspense fallback={<div className="min-h-screen bg-on-background" aria-busy="true" />}>
             <Outlet />
-          </main>
-          <Footer />
-        </div>
-      </LazyMotion>
-    </HelmetProvider>
+          </Suspense>
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
 

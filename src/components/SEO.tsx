@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Head } from 'vite-react-ssg';
 
 interface SEOProps {
   title: string;
@@ -9,6 +9,7 @@ interface SEOProps {
   keywords?: string;
   structuredData?: Record<string, unknown>;
   canonicalUrl?: string;
+  noIndex?: boolean;
 }
 
 const SEO: React.FC<SEOProps> = ({
@@ -19,18 +20,19 @@ const SEO: React.FC<SEOProps> = ({
   keywords,
   structuredData,
   canonicalUrl,
+  noIndex = false,
 }) => {
   const url = canonicalUrl || `https://adknprotech.com${path}`;
-  const defaultImage = "https://adknprotech.com/assets/og-image.jpg"; // Updated to a local asset or consistent domain
+  const defaultImage = "https://adknprotech.com/assets/og-image.jpg";
 
   return (
-    <Helmet>
+    <Head>
       {/* Basic meta tags */}
       <title>{title}</title>
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
-      <link rel="canonical" href={url} />
-      <meta name="robots" content="index, follow" />
+      {!noIndex && <link rel="canonical" href={url} />}
+      <meta name="robots" content={noIndex ? 'noindex' : 'index, follow'} />
 
       {/* Open Graph */}
       <meta property="og:title" content={title} />
@@ -52,7 +54,7 @@ const SEO: React.FC<SEOProps> = ({
           {JSON.stringify(structuredData)}
         </script>
       )}
-    </Helmet>
+    </Head>
   );
 };
 

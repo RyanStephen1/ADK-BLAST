@@ -28,7 +28,7 @@ const responsiveAsset = (
   };
 };
 
-const serviceImage = (name: string) => responsiveAsset(`services/${name}.webp`, 1346, 757, [480, 768]);
+const serviceImage = (name: string) => responsiveAsset(`services/${name}.webp`, 1200, 675, [480, 768]);
 
 export const assetPaths = {
   brand: {
@@ -37,12 +37,12 @@ export const assetPaths = {
   },
   home: {
     heroBackgrounds: [
-      responsiveAsset('home/hero/hero-1.webp', 1920, 1080, [480, 768]),
-      responsiveAsset('home/hero/hero-2.webp', 1920, 1080, [480, 768]),
-      responsiveAsset('home/hero/hero-3.webp', 1920, 1080, [480, 768]),
-      responsiveAsset('home/hero/hero-4.webp', 1920, 1080, [480, 768]),
+      responsiveAsset('home/hero/hero-1.webp', 1346, 757, [480, 768]),
+      responsiveAsset('home/hero/hero-2.webp', 1346, 757, [480, 768]),
+      responsiveAsset('home/hero/hero-3.webp', 1346, 757, [480, 768]),
+      responsiveAsset('home/hero/hero-4.webp', 1346, 757, [480, 768]),
       responsiveAsset('home/hero/hero-5.webp', 1920, 1080, [480, 768]),
-      responsiveAsset('home/hero/hero-6.webp', 1920, 1080, [480, 768]),
+      responsiveAsset('home/hero/hero-6.webp', 1376, 768, [480, 768]),
     ],
   },
   services: {
@@ -81,17 +81,6 @@ export const assetPaths = {
       shell: asset('partners/covers/shell.webp'),
       siemensEnergy: asset('partners/covers/siemens-energy.webp'),
     },
-  },
-  certifications: {
-    iso9001: asset('certifications/iso-9001-2015.webp'),
-    iso45001: asset('certifications/iso-45001-2018.webp'),
-    investmentLicense: asset('certifications/investment-license.webp'),
-    companyRegistration: asset('certifications/company-registration.webp'),
-    companyRegistrationSecondary: asset('certifications/company-registration-secondary.webp'),
-    chamberOfCommerce: asset('certifications/chamber-of-commerce.webp'),
-    gosiCertificate: asset('certifications/gosi-certificate.webp'),
-    saudiVatRegistration: asset('certifications/saudi-vat-registration.webp'),
-    saudizationCertificate: asset('certifications/saudization-certificate.webp'),
   },
 } as const;
 

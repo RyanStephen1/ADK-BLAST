@@ -1,7 +1,9 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 
 @theme {
-  --font-plus-jakarta: "Plus Jakarta Sans", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-plus-jakarta: "Plus Jakarta Sans Variable", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-plus-jakarta);
 
   /* Authoritative Industrial Palette - Updated per Colorway Reference */
@@ -52,7 +54,7 @@
 
   --shadow-ambient: 0 16px 32px 0 rgba(20, 26, 50, 0.06);
 
-  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee: marquee 80s linear infinite;
 
   @keyframes marquee {
     0% {
@@ -60,7 +62,7 @@
     }
 
     100% {
-      transform: translateX(calc(-400px * 10));
+      transform: translateX(-50%);
     }
   }
 }
@@ -77,12 +79,6 @@
 
   .heading-tight {
     letter-spacing: -0.04em;
-    line-height: 1.1;
-  }
-
-  .display-lg {
-    font-size: 3.5rem;
-    letter-spacing: -0.02em;
     line-height: 1.1;
   }
 
@@ -156,4 +152,32 @@ body {
 
 html {
   scroll-behavior: smooth;
+}
+
+@layer base {
+  /* Tight tracking on headings otherwise closes up the gaps between words */
+  h1,
+  h2,
+  h3 {
+    word-spacing: 0.1em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-on-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

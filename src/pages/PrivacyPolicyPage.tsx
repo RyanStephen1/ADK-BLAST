@@ -1,13 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { motion as m } from 'framer-motion';
 import SEO from '../components/SEO';
 import { privacyPolicySections } from '../content/legal';
 
 const PrivacyPolicyPage: React.FC = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
     <div className="bg-surface text-on-surface antialiased">
       <SEO
@@ -16,7 +12,7 @@ const PrivacyPolicyPage: React.FC = () => {
         path="/privacy-policy"
       />
 
-      <main>
+      <div>
         {/* Header Section */}
         <section className="relative overflow-hidden bg-on-background pb-16 pt-28 text-white sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-40">
           <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
@@ -25,9 +21,9 @@ const PrivacyPolicyPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               className="max-w-4xl"
             >
-              <span className="label-md mb-6 block uppercase tracking-[0.4em] text-primary sm:mb-8">Legal_Protocol</span>
+              <span className="label-md mb-6 block uppercase tracking-[0.4em] text-accent sm:mb-8">Legal</span>
               <h1 className="mb-8 text-4xl font-extrabold uppercase italic leading-[0.9] tracking-tight sm:text-5xl md:mb-10 md:text-7xl xl:text-8xl">
-                Privacy <br /><span className="text-white/40 italic font-medium opacity-80">Policy</span>
+                Privacy <br /><span className="text-white/60">Policy</span>
               </h1>
               <p className="max-w-2xl border-l border-primary/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:pl-8 lg:text-xl">
                 Outlining our commitment to data integrity and the rigorous protection of information shared during industrial engagements.
@@ -87,7 +83,7 @@ const PrivacyPolicyPage: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ delay: idx * 0.03 }}
-                  className="border-b border-outline-variant/20 pb-8 last:border-b-0 last:pb-0"
+                  className="scroll-mt-28 border-b border-outline-variant/20 pb-8 last:border-b-0 last:pb-0"
                 >
                   <div className="mb-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary">
                     Section {section.id}
@@ -107,19 +103,10 @@ const PrivacyPolicyPage: React.FC = () => {
                   </div>
                 </m.article>
               ))}
-
-              <div className="mt-2 rounded-xl bg-surface-container-low px-5 py-5 sm:px-6">
-                <div className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-on-background">
-                  Important Note
-                </div>
-                <p className="text-sm leading-7 text-on-surface-variant">
-                  This policy should be reviewed by qualified Saudi legal counsel before final publication to confirm alignment with your exact hosting setup, processors, retention periods, cookies, and corporate registration details.
-                </p>
-              </div>
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

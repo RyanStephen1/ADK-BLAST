@@ -25,16 +25,22 @@ const Navbar = () => {
         setActiveDropdown(null);
       }
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setActiveDropdown(null);
+      setIsOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
-  // Trap focus in mobile menu when open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      const firstFocusable = document.querySelector<HTMLButtonElement>('.mobile-nav-link');
-      firstFocusable?.focus();
     } else {
       document.body.style.overflow = '';
     }
@@ -74,20 +80,22 @@ const Navbar = () => {
               <div
                 key={link.name}
                 className="relative"
-                onMouseEnter={() => {
-                  if (window.innerWidth >= 1280 && link.dropdown) setActiveDropdown(link.name);
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse' && link.dropdown) setActiveDropdown(link.name);
                 }}
-                onMouseLeave={() => {
-                  if (window.innerWidth >= 1280 && link.dropdown) setActiveDropdown(null);
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse' && link.dropdown) setActiveDropdown(null);
                 }}
               >
                 {link.dropdown ? (
                   <>
                     <button
-                      onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
-                      onFocus={() => setActiveDropdown(link.name)}
+                      onClick={(e) => {
+                        // Hover already opened it for mouse users; only touch and keyboard toggle.
+                        const isMouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
+                        setActiveDropdown(!isMouse && activeDropdown === link.name ? null : link.name);
+                      }}
                       aria-expanded={activeDropdown === link.name}
-                      aria-haspopup="true"
                       className={`flex items-center gap-2 xl:gap-3 label-md 2xl:label-lg transition-all duration-300 cursor-pointer whitespace-nowrap ${activeDropdown === link.name ? 'text-primary' : 'text-on-surface hover:text-primary'
                         }`}
                     >
@@ -99,8 +107,8 @@ const Navbar = () => {
                       />
                     </button>
                     {activeDropdown === link.name && (
-                      <div className="absolute top-full left-0 pt-5 min-w-[320px] z-50" role="menu">
-                        <div className="bg-white/90 backdrop-blur-2xl shadow-ambient overflow-hidden rounded-sm">
+                      <div className="absolute top-full left-0 pt-5 min-w-[320px] z-50">
+                        <div className="bg-white shadow-ambient overflow-hidden rounded-sm">
                           {/* Top Detail Line */}
                           <div className="h-1 w-full bg-primary/10"></div>
                           <div className="py-4">
@@ -108,8 +116,7 @@ const Navbar = () => {
                               <Link
                                 key={item.name}
                                 to={item.path}
-                                role="menuitem"
-                                className="flex items-center gap-3 px-8 py-4 label-md text-on-surface/60 hover:text-primary hover:bg-surface-container-low transition-all duration-300 border-b border-outline-variant/5 last:border-0"
+                                className="flex items-center gap-3 px-8 py-4 label-md text-on-surface/80 hover:text-primary hover:bg-surface-container-low transition-all duration-300 border-b border-outline-variant/5 last:border-0"
                               >
                                 <span className="h-1.5 w-1.5 rounded-full bg-primary/40" aria-hidden="true"></span>
                                 {item.name}
@@ -148,6 +155,8 @@ const Navbar = () => {
               onClick={() => setIsOpen(!isOpen)}
               className="xl:hidden p-2 sm:p-2.5 transition-all duration-500 text-on-surface"
               aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -157,9 +166,8 @@ const Navbar = () => {
 
       {/* Mobile Menu - Tonal Layering */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Mobile navigation menu"
+        id="mobile-menu"
+        inert={!isOpen}
         className={`xl:hidden bg-surface-container-lowest overflow-y-auto shadow-ambient transition-[max-height,opacity] duration-500 ease-out no-scrollbar ${isOpen ? 'max-h-[85vh] opacity-100 border-t border-black/5' : 'max-h-0 opacity-0 pointer-events-none'
           }`}
       >
@@ -171,7 +179,7 @@ const Navbar = () => {
                   <button
                     onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
                     aria-expanded={activeDropdown === link.name}
-                    className={`block py-3 label-lg flex-1 text-left cursor-pointer ${activeDropdown === link.name ? 'text-primary' : 'text-on-surface/60'}`}
+                    className={`block py-3 label-lg flex-1 text-left cursor-pointer ${activeDropdown === link.name ? 'text-primary' : 'text-on-surface'}`}
                   >
                     <span className="text-[8px] opacity-30 mr-4 font-mono">0{idx + 1}</span>
                     {link.name}
@@ -179,7 +187,7 @@ const Navbar = () => {
                 ) : (
                   <Link
                     to={link.path || '#'}
-                    className="mobile-nav-link block py-3 label-lg flex-1 text-left"
+                    className="block py-3 label-lg flex-1 text-left"
                     aria-current={location.pathname === link.path ? 'page' : undefined}
                   >
                     <span className="text-[8px] opacity-30 mr-4 font-mono">0{idx + 1}</span>
@@ -190,7 +198,8 @@ const Navbar = () => {
                   <button
                     onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
                     className="p-2"
-                    aria-label={`Toggle ${link.name} submenu`}
+                    tabIndex={-1}
+                    aria-hidden="true"
                   >
                     <ChevronDown
                       size={16}
@@ -207,7 +216,7 @@ const Navbar = () => {
                     <Link
                       key={item.name}
                       to={item.path}
-                      className="mobile-nav-link flex items-center gap-3 py-3 label-md text-on-surface/50 hover:text-primary transition-colors"
+                      className="flex items-center gap-3 py-3 label-md text-on-surface/80 hover:text-primary transition-colors"
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-primary/40" aria-hidden="true"></span>
                       {item.name}
@@ -221,7 +230,7 @@ const Navbar = () => {
           <div className="pt-4 sm:pt-6 md:hidden">
             <Link
               to="/#contact"
-              className="mobile-nav-link block w-full bg-primary text-on-primary text-center px-8 py-5 label-lg rounded-sm"
+              className="block w-full bg-primary text-on-primary text-center px-8 py-5 label-lg rounded-sm"
             >
               Start Project Request
             </Link>
