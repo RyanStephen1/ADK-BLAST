@@ -1,240 +1,128 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown } from 'lucide-react';
-import { navLinks } from '../content/navigation';
+import { pageLinks, serviceLinks } from '../content/navigation';
 import { assetPaths } from '../lib/assets';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setIsOpen(false); setActiveDropdown(null); }, [location]);
+  useEffect(() => { setIsOpen(false); setServicesOpen(false); }, [location]);
 
   useEffect(() => {
-    const handleResize = () => { if (window.innerWidth >= 1280) setIsOpen(false); };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setActiveDropdown(null);
-      }
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const handleChange = () => setIsOpen(false);
+    const handlePointer = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setServicesOpen(false);
     };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setActiveDropdown(null);
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setServicesOpen(false);
       setIsOpen(false);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
+    desktop.addEventListener('change', handleChange);
+    document.addEventListener('pointerdown', handlePointer);
+    document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
+      desktop.removeEventListener('change', handleChange);
+      document.removeEventListener('pointerdown', handlePointer);
+      document.removeEventListener('keydown', handleKey);
     };
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
+  const isCurrent = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
+  const topLinkClass = (path: string) =>
+    `flex h-full items-center border-b-4 border-t-4 border-t-transparent px-1 font-medium transition-colors hover:text-blue ${
+      isCurrent(path) ? 'border-b-navy text-navy' : 'border-b-transparent'
+    }`;
+
   return (
-    <nav
-      ref={dropdownRef}
-      className="fixed top-0 left-0 right-0 z-50 bg-white py-3 sm:py-4 shadow-ambient border-b border-black/5"
-      aria-label="Main navigation"
-    >
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 md:px-8 xl:px-10">
-        <div className="flex justify-between items-center">
+    <nav ref={navRef} aria-label="Main navigation" className="sticky top-0 z-50 border-b border-line bg-white">
+      <div className="wrap flex h-[4.5rem] items-center justify-between gap-6 lg:h-20">
+        <Link to="/" className="shrink-0">
+          <img src={assetPaths.brand.logoMark} alt="ADK Co., LTD home" width={1640} height={271} className="h-8 w-auto sm:h-9" />
+        </Link>
 
-          {/* Logo - Industrial Architect Specs */}
-          <Link to="/" className="flex items-center gap-3 sm:gap-4 group relative shrink-0">
-            <div className="h-10 sm:h-12 md:h-14 lg:h-16 flex items-center justify-center relative z-10" style={{ minWidth: 'clamp(140px, 30vw, 240px)', aspectRatio: '400/72' }}>
-              <img
-                src={assetPaths.brand.logoMark}
-                alt="ADK Co., LTD"
-                className="h-full w-auto object-contain transition-transform group-hover:scale-105"
-                width={400}
-                height={72}
-                decoding="async"
-                fetchPriority="high"
-                style={{ aspectRatio: '400/72' }}
-              />
-            </div>
-          </Link>
-
-          {/* Desktop Nav - Editorial Authority */}
-          <div className="hidden xl:flex items-center gap-6 2xl:gap-10">
-            {navLinks.map((link) => (
-              <div
-                key={link.name}
-                className="relative"
-                onPointerEnter={(e) => {
-                  if (e.pointerType === 'mouse' && link.dropdown) setActiveDropdown(link.name);
-                }}
-                onPointerLeave={(e) => {
-                  if (e.pointerType === 'mouse' && link.dropdown) setActiveDropdown(null);
-                }}
-              >
-                {link.dropdown ? (
-                  <>
-                    <button
-                      onClick={(e) => {
-                        // Hover already opened it for mouse users; only touch and keyboard toggle.
-                        const isMouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
-                        setActiveDropdown(!isMouse && activeDropdown === link.name ? null : link.name);
-                      }}
-                      aria-expanded={activeDropdown === link.name}
-                      className={`flex items-center gap-2 xl:gap-3 label-md 2xl:label-lg transition-all duration-300 cursor-pointer whitespace-nowrap ${activeDropdown === link.name ? 'text-primary' : 'text-on-surface hover:text-primary'
-                        }`}
-                    >
-                      {link.name}
-                      <ChevronDown
-                        size={12}
-                        className={`transition-transform duration-500 opacity-40 ${activeDropdown === link.name ? 'rotate-180 opacity-100' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                    {activeDropdown === link.name && (
-                      <div className="absolute top-full left-0 pt-5 min-w-[320px] z-50">
-                        <div className="bg-white shadow-ambient overflow-hidden rounded-sm">
-                          {/* Top Detail Line */}
-                          <div className="h-1 w-full bg-primary/10"></div>
-                          <div className="py-4">
-                            {link.dropdown.map((item) => (
-                              <Link
-                                key={item.name}
-                                to={item.path}
-                                className="flex items-center gap-3 px-8 py-4 label-md text-on-surface/80 hover:text-primary hover:bg-surface-container-low transition-all duration-300 border-b border-outline-variant/5 last:border-0"
-                              >
-                                <span className="h-1.5 w-1.5 rounded-full bg-primary/40" aria-hidden="true"></span>
-                                {item.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Link
-                    to={link.path || '#'}
-                    className={`label-md 2xl:label-lg transition-all duration-300 relative group/link whitespace-nowrap ${location.pathname === link.path ? 'text-primary' : 'text-on-surface hover:text-primary'
-                      }`}
-                  >
-                    {link.name}
-                    <span className={`absolute -bottom-1 left-0 h-0.5 bg-primary transition-all duration-500 ${location.pathname === link.path ? 'w-full' : 'w-0 group-hover/link:w-full'}`} aria-hidden="true"></span>
-                  </Link>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Right Actions - Industrial Primitives */}
-          <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
-            <Link
-              to="/#contact"
-              className="bg-primary text-on-primary px-4 sm:px-6 xl:px-8 py-2.5 sm:py-3 label-md xl:label-lg hover:bg-primary-container hover:-translate-y-1 transition-all shadow-lg hidden md:block rounded-sm whitespace-nowrap"
-            >
-              Consultation
-            </Link>
-
-            {/* Mobile Menu Button */}
+        <div className="hidden h-full items-center gap-8 lg:flex">
+          <div
+            className="relative h-full"
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setServicesOpen(true); }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setServicesOpen(false); }}
+          >
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="xl:hidden p-2 sm:p-2.5 transition-all duration-500 text-on-surface"
-              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={isOpen}
-              aria-controls="mobile-menu"
+              type="button"
+              aria-expanded={servicesOpen}
+              aria-controls="services-menu"
+              onClick={(e) => {
+                // Hover already opened it for mouse users; only touch and keyboard toggle.
+                const isMouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse';
+                setServicesOpen(isMouse || !servicesOpen);
+              }}
+              className={`${topLinkClass('/services')} gap-1.5`}
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              Services
+              <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${servicesOpen ? 'rotate-180' : ''}`} />
             </button>
+            <div id="services-menu" hidden={!servicesOpen} className="absolute left-0 top-full w-[40rem] border border-line bg-white p-6 shadow-[0_18px_40px_-12px_rgb(22_29_56/0.3)]">
+              <ul className="grid grid-cols-2 gap-x-8">
+                {serviceLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className="block py-2.5 leading-snug hover:text-blue hover:underline hover:underline-offset-4">{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/services" className="link mt-4 inline-block">See all services</Link>
+            </div>
           </div>
+          {pageLinks.map((link) => (
+            <Link key={link.to} to={link.to} aria-current={location.pathname === link.to ? 'page' : undefined} className={topLinkClass(link.to)}>
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link to="/#contact" className="btn btn-primary hidden min-h-11! py-2! sm:inline-flex">Request a quote</Link>
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            className="-mr-2.5 flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            {isOpen ? <X size={26} /> : <Menu size={26} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu - Tonal Layering */}
-      <div
-        id="mobile-menu"
-        inert={!isOpen}
-        className={`xl:hidden bg-surface-container-lowest overflow-y-auto shadow-ambient transition-[max-height,opacity] duration-500 ease-out no-scrollbar ${isOpen ? 'max-h-[85vh] opacity-100 border-t border-black/5' : 'max-h-0 opacity-0 pointer-events-none'
-          }`}
-      >
-        <div className="px-4 sm:px-6 py-6 sm:py-8 space-y-3 sm:space-y-4">
-          {navLinks.map((link, idx) => (
-            <div key={link.name} className="space-y-2">
-              <div className="flex items-center justify-between">
-                {link.dropdown ? (
-                  <button
-                    onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
-                    aria-expanded={activeDropdown === link.name}
-                    className={`block py-3 label-lg flex-1 text-left cursor-pointer ${activeDropdown === link.name ? 'text-primary' : 'text-on-surface'}`}
-                  >
-                    <span className="text-[8px] opacity-30 mr-4 font-mono">0{idx + 1}</span>
-                    {link.name}
-                  </button>
-                ) : (
-                  <Link
-                    to={link.path || '#'}
-                    className="block py-3 label-lg flex-1 text-left"
-                    aria-current={location.pathname === link.path ? 'page' : undefined}
-                  >
-                    <span className="text-[8px] opacity-30 mr-4 font-mono">0{idx + 1}</span>
-                    {link.name}
-                  </Link>
-                )}
-                {link.dropdown && (
-                  <button
-                    onClick={() => setActiveDropdown(activeDropdown === link.name ? null : link.name)}
-                    className="p-2"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <ChevronDown
-                      size={16}
-                      className={`text-primary transition-transform duration-300 ${activeDropdown === link.name ? 'rotate-180' : ''}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                )}
-              </div>
-
-              {link.dropdown && activeDropdown === link.name && (
-                <div className="pl-6 sm:pl-8 border-l-2 border-primary/10 mb-4 sm:mb-6 space-y-1" role="group">
-                  {link.dropdown.map((item) => (
-                    <Link
-                      key={item.name}
-                      to={item.path}
-                      className="flex items-center gap-3 py-3 label-md text-on-surface/80 hover:text-primary transition-colors"
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary/40" aria-hidden="true"></span>
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-
-          <div className="pt-4 sm:pt-6 md:hidden">
-            <Link
-              to="/#contact"
-              className="block w-full bg-primary text-on-primary text-center px-8 py-5 label-lg rounded-sm"
-            >
-              Start Project Request
-            </Link>
-          </div>
+      <div id="mobile-menu" hidden={!isOpen} className="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
+        <div className="wrap py-6">
+          <ul className="divide-y divide-line border-b border-line text-xl font-semibold">
+            {pageLinks.map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} aria-current={location.pathname === link.to ? 'page' : undefined} className="block py-4">{link.label}</Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/services" className="block py-4">Services</Link>
+              <ul className="pb-4 text-base font-normal">
+                {serviceLinks.map((link) => (
+                  <li key={link.to}><Link to={link.to} className="block py-2.5 leading-snug text-muted">{link.label}</Link></li>
+                ))}
+              </ul>
+            </li>
+          </ul>
+          <Link to="/#contact" className="btn btn-primary mt-6 w-full">Request a quote</Link>
         </div>
       </div>
     </nav>

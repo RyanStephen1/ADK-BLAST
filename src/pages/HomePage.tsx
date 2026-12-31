@@ -1,794 +1,192 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion as m, AnimatePresence } from 'framer-motion';
-import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Mail, Phone, Paperclip, Globe, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
-import SEO from '../components/SEO';
+import ContactForm from '../components/ContactForm';
 import ResponsiveImage from '../components/ResponsiveImage';
-import { homeCompetencies, homeHeroBackgrounds, homePartnerLogos, homeValues } from '../content/home';
-import {
-  defaultContactService,
-  defaultSpecialization,
-  getSpecializationOptions,
-  maxAttachmentSizeMb,
-  normalizeServiceQuery,
-  resolveSpecialization,
-} from '../lib/contact';
+import SEO from '../components/SEO';
+import { historyEngagements } from '../content/history';
+import { companyFacts, homePartnerLogos, homeValues } from '../content/home';
+import { offices } from '../content/navigation';
+import { serviceCategories } from '../content/services';
+import { assetPaths } from '../lib/assets';
 
-const HomePage: React.FC = () => {
-  const location = useLocation();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [bgIndex, setBgIndex] = useState(0);
+const heroImage = assetPaths.services.surfacePreparation;
+const mainOffice = offices.find((office) => office.name === 'Saudi Arabia')!;
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const timer = setInterval(() => {
-      setBgIndex((prev) => (prev + 1) % homeHeroBackgrounds.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const [contactForm, setContactForm] = useState<{
-    name: string;
-    email: string;
-    service: string;
-    specialization: string;
-    message: string;
-    file: File | null;
-    consent: boolean;
-  }>({
-    name: '',
-    email: '',
-    service: defaultContactService,
-    specialization: defaultSpecialization,
-    message: '',
-    file: null,
-    consent: false,
-  });
-
-  const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [fileError, setFileError] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-
-  // Apply ?service=... from quote links after hydration, so the first render matches the prerendered HTML.
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const requestedService = params.get('service');
-    if (!requestedService) return;
-
-    const service = normalizeServiceQuery(requestedService);
-    setContactForm((prev) => ({
-      ...prev,
-      service,
-      specialization: resolveSpecialization(service, params.get('specialization')),
-    }));
-  }, [location.search]);
-
-  useEffect(() => {
-    if (location.hash === '#contact') {
-      const scrollTimer = setTimeout(() => {
-        requestAnimationFrame(() => {
-          const contactSection = document.getElementById('contact');
-          if (contactSection) {
-            const y = contactSection.getBoundingClientRect().top + window.scrollY - 120;
-            window.scrollTo({ top: y, behavior: 'smooth' });
-          }
-        });
-      }, 100);
-      return () => clearTimeout(scrollTimer);
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }, [location]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
-    if (formStatus === 'error') {
-      setFormStatus('idle');
-    }
-    if (errorMessage) {
-      setErrorMessage('');
-    }
-    setContactForm(prev => ({
-      ...prev,
-      [name]: val,
-      ...(name === 'service' ? { specialization: defaultSpecialization } : {})
-    }));
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-
-    if (formStatus === 'error') {
-      setFormStatus('idle');
-    }
-    if (errorMessage) {
-      setErrorMessage('');
-    }
-
-    if (!selectedFile) {
-      setFileError('');
-      setContactForm(prev => ({ ...prev, file: null }));
-      return;
-    }
-
-    if (selectedFile.size > maxAttachmentSizeMb * 1024 * 1024) {
-      setFileError(`File size must be under ${maxAttachmentSizeMb}MB`);
-      setContactForm(prev => ({ ...prev, file: null }));
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-      return;
-    }
-
-    setFileError('');
-    setContactForm(prev => ({ ...prev, file: selectedFile }));
-  };
-
-  const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (formStatus === 'loading') return;
-    const website = String(new FormData(e.currentTarget).get('website') ?? '');
-
-    if (fileError) {
-      setFormStatus('error');
-      setErrorMessage(`Attachment must be under ${maxAttachmentSizeMb}MB before submitting.`);
-      return;
-    }
-
-    setFormStatus('loading');
-    setErrorMessage('');
-
-    try {
-      const formData = new FormData();
-      formData.set('name', contactForm.name);
-      formData.set('email', contactForm.email);
-      formData.set('service', contactForm.service);
-      formData.set('specialization', contactForm.specialization);
-      formData.set('message', contactForm.message);
-      formData.set('consent', String(contactForm.consent));
-      formData.set('website', website);
-
-      if (contactForm.file) {
-        formData.set('attachment', contactForm.file);
-      }
-
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const payload = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(payload?.error ?? `Submission failed with status ${response.status}`);
-      }
-
-      setFormStatus('success');
-      setContactForm({
-        name: '',
-        email: '',
-        service: defaultContactService,
-        specialization: defaultSpecialization,
-        message: '',
-        file: null,
-        consent: false,
-      });
-      setFileError('');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    } catch {
-      setFormStatus('error');
-      setErrorMessage('Submission failed. Please try again or contact us directly at sales@adknprotech.com.');
-    }
-  };
-
-  const specializationOptions = getSpecializationOptions(contactForm.service);
+const HomePage = () => {
+  const [activeService, setActiveService] = useState<number | null>(null);
 
   return (
-    <div className="bg-surface text-on-surface antialiased">
+    <>
       <SEO
         title="ADK Co., LTD | Industrial Engineering Services & Products in Jubail, KSA"
-        description="Top industrial services provider in Jubail, KSA. Specializing in precision engineering, infrastructure maintenance, surface treatment, and industrial products since 1985."
-        keywords="industrial services Jubail, engineering products KSA, surface treatment Saudi Arabia, maritime excellence Jubail, ADK Jubail"
+        description="Surface treatment, piping, structural steel and maintenance for shipyards, refineries and power plants. Based in Jubail, KSA, with offices in Korea, the Philippines and Bahrain. Since 1985."
         path="/"
       />
       <Head>
-        <link
-          rel="preload"
-          as="image"
-          href={homeHeroBackgrounds[0].src}
-          imageSrcSet={homeHeroBackgrounds[0].srcSet}
-          imageSizes="100vw"
-          fetchPriority="high"
-        />
+        <link rel="preload" as="image" href={heroImage.src} imageSrcSet={heroImage.srcSet} imageSizes="(min-width: 1024px) 80vw, 100vw" fetchPriority="high" />
       </Head>
 
-      <div>
-        {/* Hero Section */}
-        <section
-          className="relative flex h-[100svh] min-h-[700px] items-center overflow-hidden bg-[#0A1128] lg:min-h-[780px]"
-          aria-label="Hero"
-          style={{ contain: 'layout style' }}
-        >
-          <div className="absolute inset-0 z-0" style={{ contain: 'strict layout size' }}>
-            <AnimatePresence initial={false}>
-              <m.img
-                key={bgIndex}
-                src={homeHeroBackgrounds[bgIndex].src}
-                srcSet={homeHeroBackgrounds[bgIndex].srcSet}
-                sizes="100vw"
-                alt=""
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 2.5, ease: "easeInOut" }}
-                className="absolute inset-0 w-full h-full object-cover"
-                fetchPriority={bgIndex === 0 ? 'high' : 'low'}
-                loading={bgIndex === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                width={homeHeroBackgrounds[bgIndex].width}
-                height={homeHeroBackgrounds[bgIndex].height}
-                style={{
-                  contain: 'layout strict',
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  objectPosition: 'center center',
-                  position: 'absolute',
-                  inset: 0
-                }}
-              />
-            </AnimatePresence>
-            <div className="absolute inset-0 bg-on-background/60" aria-hidden="true" style={{ contain: 'layout' }}></div>
-          </div>
-          <div className="relative z-10 mx-auto w-full max-w-screen-2xl px-4 pt-24 sm:px-6 sm:pt-28 md:px-8 lg:pt-20 xl:px-10">
-            <div className="max-w-4xl">
-              <m.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="mb-8 flex flex-wrap items-center gap-3 sm:mb-10 sm:gap-4"
-              >
-                <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-widest text-white/70 sm:gap-4 sm:text-[10px]">
-                  <AnimatePresence mode="wait">
-                    <m.span
-                      key={bgIndex}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-accent font-bold"
-                    >
-                      {(bgIndex + 1).toString().padStart(2, '0')}
-                    </m.span>
-                  </AnimatePresence>
-                  <span>/</span>
-                  <span>{homeHeroBackgrounds.length.toString().padStart(2, '0')}</span>
-                </div>
-                <span className="h-px w-10 bg-primary/30 sm:w-12" aria-hidden="true"></span>
-                <span className="label-md text-on-primary/80">Engineering Excellence since 1985</span>
-              </m.div>
-              <m.h1
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="mb-8 max-w-3xl text-5xl font-black uppercase italic leading-[0.9] tracking-tight text-white sm:text-6xl md:mb-10 md:text-7xl xl:text-8xl"
-              >
-                Industrial Precision. <br /><span className="text-white/60">Global Trust.</span>
-              </m.h1>
-              <m.p
-                initial={false}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.5 }}
-                className="mb-10 max-w-2xl border-l border-white/40 pl-4 text-base font-light leading-relaxed text-white/90 sm:pl-6 sm:text-lg md:mb-14 md:pl-8 lg:text-xl"
-              >
-                Defining the standard of reliability in maritime and heavy industrial sectors through architectural precision and engineering foresight.
-              </m.p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link to="/services" className="inline-flex min-h-12 items-center justify-center bg-primary px-6 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-primary transition-all hover:bg-white hover:text-on-background sm:px-10 md:px-12 md:py-5">Our Capabilities</Link>
-                <Link to="/history" className="inline-flex min-h-12 items-center justify-center bg-white/10 px-6 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-all hover:bg-primary hover:text-white sm:px-10 md:px-12 md:py-5">Our Journey</Link>
-              </div>
+      <section className="relative overflow-hidden">
+        <div className="stripe-frame h-64 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%]">
+          <ResponsiveImage
+            asset={heroImage}
+            alt="Two workers abrasive blasting a rusted steel tank, leaving a patch of clean bare metal"
+            sizes="(min-width: 1024px) 80vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="stripe-cut object-[52%_50%]"
+          />
+        </div>
+        <div className="wrap relative flex items-center py-10 lg:min-h-[min(46rem,calc(100svh-9rem))] lg:py-20">
+          <div className="lg:max-w-[43%]">
+            <h1 className="lg:text-[clamp(2.5rem,3.9vw,3.625rem)]!">Surface treatment, piping and steel for heavy industry</h1>
+            <p className="mt-6 max-w-[30rem] text-lg text-muted lg:text-xl">
+              ADK has prepared, coated, built and maintained ships, refineries and power plants since 1985.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/#contact" className="btn btn-primary">Request a quote</Link>
+              <Link to="/services" className="btn btn-outline bg-white">See our services</Link>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Stats Bar */}
-        <section className="bg-on-background py-14 sm:py-16 md:py-20">
-          <div className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-8 px-4 text-center uppercase tracking-[0.2em] sm:grid-cols-3 sm:gap-10 sm:px-6 md:px-8 md:text-left xl:px-10">
-            <div>
-              <div className="text-4xl font-extrabold text-white mb-2">40<span className="text-accent">+</span></div>
-              <div className="text-[11px] font-bold text-white/80">Years of Leadership</div>
+      <section aria-label="ADK in numbers" className="bg-navy text-white">
+        <dl className="wrap grid grid-cols-2 gap-x-8 gap-y-8 py-10 sm:grid-cols-3 lg:flex lg:justify-between lg:py-12">
+          {companyFacts.map((fact) => (
+            <div key={fact.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 max-w-[11rem] text-[0.9375rem] leading-snug text-white/85">{fact.label}</dt>
+              <dd className="text-3xl font-semibold tracking-tight [font-stretch:112%] lg:text-4xl">{fact.value}</dd>
             </div>
-            <div>
-              <div className="text-4xl font-extrabold text-white mb-2">350<span className="text-accent">+</span></div>
-              <div className="text-[11px] font-bold text-white/80">Completed Projects</div>
-            </div>
-            <div>
-              <div className="text-4xl font-extrabold text-white mb-2">100<span className="text-accent">%</span></div>
-              <div className="text-[11px] font-bold text-white/80">Safety Record</div>
-            </div>
-          </div>
-        </section>
+          ))}
+        </dl>
+      </section>
 
-        {/* About ADK Section (V2) - Redesigned to Industrial Architect Specs */}
-        <section className="relative overflow-hidden bg-surface-container-low py-20 sm:py-24 md:py-32 xl:py-40">
-          {/* Schematic Grid Background Accent */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
-            style={{ backgroundImage: 'linear-gradient(#0047AB 1px, transparent 1px), linear-gradient(90deg, #0047AB 1px, transparent 1px)', backgroundSize: '100px 100px' }}>
-          </div>
-
-          <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
-            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-20">
-
-              {/* Left Column: Editorial Authority (Span 5) */}
-              <div className="space-y-10 lg:col-span-5">
-                <div className="space-y-6 sm:space-y-8">
-                  <div className="inline-flex items-center px-3 py-1 bg-tertiary-container text-on-tertiary-container rounded-sm">
-                    <span className="label-sm font-black">EST. 1985 / BUSAN KOREA</span>
-                  </div>
-
-                  <h2 className="text-4xl font-black uppercase italic leading-[0.9] tracking-tighter text-on-background sm:text-5xl lg:text-6xl xl:text-7xl">
-                    Forty Years of <br />
-                    <span className="text-primary">Industrial</span> <br />
-                    Precision.
-                  </h2>
-
-                  <p className="body-lg max-w-md border-l-2 border-primary pl-5 leading-relaxed text-on-surface-variant sm:pl-8">
-                    ADK Co., LTD. has redefined the standards of global marine engineering through four decades of rigorous technical advancement and field-tested reliability.
-                  </p>
-                </div>
-
-                {/* Technical Data Points */}
-                <div className="grid grid-cols-1 gap-8 border-t border-outline-variant/20 pt-8 sm:grid-cols-2 sm:gap-10">
-                  <div className="space-y-4">
-                    <div className="label-md text-primary">Global Reach</div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-black text-on-background tracking-tighter">13+</div>
-                      <div className="label-sm text-on-surface-variant font-medium">Nations Reached For Projects</div>
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="label-md text-primary">Infrastructure</div>
-                    <div className="space-y-1">
-                      <div className="text-3xl font-black tracking-tighter text-on-background">50K SQM</div>
-                      <div className="label-sm text-on-surface-variant font-medium">Fabrication Capacity</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Tonal Layering & Glass (Span 7) */}
-              <div className="lg:col-span-7 relative">
-                {/* Level 1: Subtle Offset Base */}
-                <div className="absolute -left-6 -top-6 h-32 w-32 rounded-md bg-primary/5 -z-10 sm:-left-12 sm:-top-12 sm:h-64 sm:w-64"></div>
-
-                {/* Level 2: The Primary Showcase Card (surface-container-lowest) */}
-                <div className="group relative overflow-hidden rounded-md bg-surface-container-lowest p-6 shadow-ambient sm:p-8 md:p-12 xl:p-16">
-                  {/* Decorative Industrial Detail */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 -mr-16 -mt-16 rotate-45 transition-transform group-hover:scale-110 duration-700"></div>
-
-                  <div className="relative z-10 space-y-8 sm:space-y-10">
-                    <div className="flex items-center gap-4 sm:gap-6">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-sm bg-primary-container text-on-primary-container sm:h-16 sm:w-16">
-                        <Globe size={32} strokeWidth={1} />
-                      </div>
-                      <div className="h-px flex-1 bg-outline-variant/30"></div>
-                    </div>
-
-                    <div className="space-y-5 sm:space-y-6">
-                      <h3 className="text-2xl font-bold leading-tight tracking-tight text-on-surface sm:text-3xl md:text-4xl">
-                        A Global Cornerstone in <br />
-                        <span className="text-primary italic">Marine/Oil & Gas Engineering</span>
-                      </h3>
-
-                      <div className="grid grid-cols-1 gap-5 text-sm leading-relaxed text-on-surface-variant md:grid-cols-2 md:gap-8">
-                        <p>
-                          Our specialized shipyard operations and surface treatment solutions are built on the rigorous standards required for massive-scale maritime infrastructure.
-                        </p>
-                        <p>
-                          Strategically located in South Korea, Jubail (Saudi Arabia), and the Philippines, ADK delivers rapid-response industrial products and solutions worldwide.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:gap-4 sm:pt-4">
-                      <Link
-                        to="/services"
-                        className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-6 py-3 text-center font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-primary-container sm:px-8 sm:py-4"
-                      >
-                        Technical Services
-                      </Link>
-                      <Link
-                        to="/#contact"
-                        className="inline-flex min-h-11 items-center justify-center rounded-sm bg-secondary-container px-6 py-3 text-center text-on-secondary-container transition-all hover:-translate-y-1 hover:bg-on-background hover:text-white sm:px-8 sm:py-4"
-                      >
-                        Get a Quote
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Level 3: Floating Glass Stat (Glassmorphism Rule) */}
-                <div className="glass-nav absolute hidden rounded-md border border-white/20 p-6 shadow-2xl md:block md:-bottom-6 md:right-4 lg:-bottom-12 lg:-right-4 xl:-bottom-6 xl:right-12 max-w-[220px] xl:max-w-[240px] xl:p-8">
-                  <div className="space-y-4">
-                    <div className="w-10 h-1 bg-accent"></div>
-                    <div className="text-4xl font-black text-on-background tracking-tighter italic">40+</div>
-                    <div className="label-sm text-primary leading-tight">Years of verified engineering excellence</div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* Competencies Section - Refined for Uniformity and Clarity */}
-        <section className="relative overflow-hidden bg-white py-20 sm:py-24 md:py-32 xl:py-36">
-          <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
-            <div className="mb-14 max-w-5xl sm:mb-16 md:mb-20 xl:mb-24">
-              <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] lg:gap-16">
-                <div>
-                  <span className="label-md mb-6 block text-primary sm:mb-8">Technical Prowess</span>
-                  <h2 className="text-4xl font-black uppercase italic leading-[0.9] tracking-tighter text-on-background sm:text-5xl lg:text-6xl xl:text-7xl">
-                    Industrial Prowess <br />
-                    <span className="text-primary/60">at</span> Global Scale.
-                  </h2>
-                </div>
-                <p className="body-lg border-l-2 border-primary/20 pl-5 font-light leading-relaxed text-on-surface-variant sm:pl-6 md:pl-8">
-                  Our integrated approach combines field-tested delivery, disciplined execution, and specialized engineering expertise across every major service line.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 xl:gap-10">
-              {homeCompetencies.map((comp) => (
-                <article
-                  key={comp.id}
-                  className="group relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-sm bg-on-background shadow-ambient transition-transform duration-500 hover:-translate-y-1 sm:min-h-[400px] lg:min-h-[500px]"
-                >
-                  <ResponsiveImage
-                    asset={comp.img}
-                    alt={comp.title}
-                    fill
-                    sizes="(min-width: 1280px) 40vw, (min-width: 768px) 50vw, 100vw"
-                    pictureClassName="absolute inset-0"
-                    imgClassName="transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-on-background/90 via-on-background/60 to-on-background/5"></div>
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0)_70%)]"></div>
-                  <div className="absolute inset-y-0 left-4 w-px bg-white/5 sm:left-5"></div>
-                  <div className="absolute bottom-8 left-6 right-6 h-px bg-white/5 sm:bottom-10 sm:left-8 sm:right-8"></div>
-
-                  <div className="relative flex h-full flex-col justify-end p-6 sm:p-8 md:p-10">
-                    <div className="mb-4 text-[10px] font-black tracking-[0.28em] text-accent sm:mb-6 sm:text-[11px]">
-                      {comp.displayId}
-                    </div>
-
-                    <div className="max-w-xl space-y-4 sm:space-y-6">
-                      <h3 className="text-2xl font-black uppercase tracking-tight leading-[0.95] text-white sm:text-3xl md:text-[2rem]">
-                        {comp.title}
-                      </h3>
-                      <p className="max-w-2xl text-sm leading-7 text-white/88 sm:text-base sm:leading-8">
-                        {comp.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-8">
-                      <Link
-                        to={`/services?id=${comp.displayId}`}
-                        className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.24em] text-white transition-colors hover:text-accent"
-                      >
-                        Learn More<span className="sr-only"> about {comp.title}</span>
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    </div>
-                  </div>
-                </article>
+      <section className="band">
+        <div className="wrap">
+          <h2 className="max-w-2xl">Eight services, from bare metal to handover</h2>
+          <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+            <ul className="border-t border-line">
+              {serviceCategories.map((service, index) => (
+                <li key={service.id} className="border-b border-line">
+                  <Link
+                    to={`/services#${service.id}`}
+                    onPointerEnter={() => setActiveService(index)}
+                    onFocus={() => setActiveService(index)}
+                    className="group flex items-center gap-5 py-5"
+                  >
+                    <ResponsiveImage asset={service.img} alt="" sizes="96px" className="h-20 w-24 shrink-0 object-cover lg:hidden" />
+                    <span className="flex-1">
+                      <span className="block text-lg font-semibold leading-snug group-hover:text-blue group-focus-visible:text-blue lg:text-xl">{service.title}</span>
+                      <span className="mt-1 block text-[0.9375rem] leading-snug text-muted">{service.summary}</span>
+                    </span>
+                    <ArrowRight size={22} aria-hidden="true" className="hidden shrink-0 text-blue opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:block" />
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Partner Logo Marquee */}
-        <section className="relative overflow-hidden border-y border-white/5 bg-on-background py-16 sm:py-20 md:py-24">
-          <div className="relative z-10 mx-auto mb-12 max-w-screen-2xl px-4 text-center sm:mb-16 sm:px-6 md:mb-20 md:px-8 xl:px-10">
-            <span className="label-md text-accent block mb-4">Strategic Alliances</span>
-            <h2 className="text-4xl font-black uppercase italic tracking-tighter text-white sm:text-5xl lg:text-6xl xl:text-7xl">Global Partners</h2>
-          </div>
-
-          <div className="relative flex overflow-hidden group">
-            <div className="flex w-max items-center animate-marquee group-hover:[animation-play-state:paused]">
-              {[...homePartnerLogos, ...homePartnerLogos].map(({ src: logo, name }, i) => {
-                const isBigLogo =
-                  logo.includes('1590') ||
-                  logo.includes('siemens') ||
-                  logo.includes('hanjin') ||
-                  logo.includes('qatar') ||
-                  logo.includes('imi');
-
-                return (
-                  <div
-                    key={i}
-                    aria-hidden={i >= homePartnerLogos.length || undefined}
-                    className="mr-8 flex h-24 w-52 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-3 shadow-ambient transition-all duration-500 hover:scale-105 sm:h-28 sm:w-64 sm:p-4 md:h-32 md:w-72 md:p-5"
-                    style={{ aspectRatio: '200/96' }}
-                  >
-                    <img
-                      src={logo}
-                      alt={name}
-                      className={`max-h-full max-w-full object-contain transition-transform duration-500 ${isBigLogo ? 'scale-150' : ''}`}
-                      width={200}
-                      height={80}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ display: 'block', aspectRatio: '200/80' }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Gradient Edge Masks */}
-            <div className="absolute bottom-0 left-0 top-0 z-20 w-32 bg-linear-to-r from-on-background via-on-background/80 to-transparent pointer-events-none sm:w-48 md:w-80" aria-hidden="true" />
-            <div className="absolute bottom-0 right-0 top-0 z-20 w-32 bg-linear-to-l from-on-background via-on-background/80 to-transparent pointer-events-none sm:w-48 md:w-80" aria-hidden="true" />
-          </div>
-        </section>
-
-        {/* Core Values - "High-Contrast Sky" Redesign */}
-        <section className="relative overflow-hidden bg-surface-container-high py-24 sm:py-32 md:py-40">
-          {/* Subtle Technical Schematic */}
-          <div className="absolute inset-0 opacity-[0.08] pointer-events-none"
-            style={{ backgroundImage: 'linear-gradient(#0047AB 1px, transparent 1px), linear-gradient(90deg, #0047AB 1px, transparent 1px)', backgroundSize: '100px 100px' }}>
-          </div>
-
-          <div className="relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-6 md:px-8 xl:px-10">
-            <div className="mb-20 max-w-4xl mx-auto text-center">
-              <span className="label-md text-primary mb-6 block font-black tracking-[0.4em] uppercase">The ADK Standard</span>
-              <h2 className="text-5xl font-black uppercase italic tracking-tighter text-on-background sm:text-6xl lg:text-7xl xl:text-8xl">
-                Core <span className="text-primary">Values.</span>
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5 xl:gap-8">
-              {homeValues.map((v, i) => {
-                const ValueIcon = v.icon;
-
-                return (
-                  <m.div
-                    key={i}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: i * 0.1 }}
-                    className="group relative flex flex-col items-start overflow-hidden rounded-sm bg-white p-8 shadow-ambient transition-all duration-700 hover:-translate-y-2 lg:p-10"
-                  >
-                    {/* Industrial Index Detail */}
-                    <div className="absolute -right-2 -top-2 text-7xl font-black text-primary/3 font-mono transition-colors group-hover:text-primary/8 select-none">
-                      0{i + 1}
-                    </div>
-
-                    <div className="mb-10 text-primary transition-transform duration-700 group-hover:scale-110">
-                      <ValueIcon size={40} strokeWidth={1.5} />
-                    </div>
-
-                    <h3 className="mb-4 text-lg font-black uppercase tracking-tight text-on-background group-hover:text-primary transition-colors sm:text-xl">{v.title}</h3>
-                    <p className="text-on-surface-variant text-sm leading-relaxed">{v.desc}</p>
-
-                    {/* Glowing Primary Footer Accent */}
-                    <div className="absolute bottom-0 left-0 h-1 w-0 bg-primary shadow-[0_0_15px_rgba(0,71,171,0.3)] transition-all duration-700 group-hover:w-full"></div>
-                  </m.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Consultation Request Form - Authority, Color, and Clarity */}
-        <section id="contact" className="mx-auto max-w-screen-2xl px-4 py-20 sm:px-6 sm:py-24 md:px-8 md:py-32 xl:px-10 xl:py-40">
-          <div className="flex flex-col overflow-hidden rounded-sm bg-white shadow-ambient lg:flex-row">
-
-            {/* Left Panel: The Industrial Brief (Restored Original Gradient) */}
-            <div className="industrial-gradient relative flex flex-col justify-between p-6 text-white sm:p-8 md:p-12 xl:p-16 lg:w-5/12">
-              <div className="relative z-10">
-                <span className="mb-6 block text-[10px] font-black uppercase tracking-[0.4em] text-accent sm:mb-8 md:mb-10">Get in Touch</span>
-                <h2 className="mb-6 text-4xl font-black uppercase italic tracking-tighter text-white sm:mb-8 sm:text-5xl lg:text-[3.35rem]">
-                  Initiate Your <br />
-                  <span className="text-accent">Technical</span> <br />
-                  Project.
-                </h2>
-                <p className="mb-10 max-w-sm text-base font-light italic leading-relaxed text-white/70 sm:mb-12 md:mb-16 md:text-lg">
-                  Discuss your complex engineering requirements with our senior consultants and receive a comprehensive strategic proposal.
-                </p>
-
-                <div className="space-y-8 sm:space-y-10 md:space-y-12">
-                  <div className="group flex items-start gap-4 sm:gap-6 md:gap-8">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 transition-all duration-500 group-hover:bg-accent sm:h-14 sm:w-14">
-                      <Mail className="h-6 w-6 text-accent group-hover:text-navy-900" />
-                    </div>
-                    <div>
-                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/75 sm:mb-3">Email Us</div>
-                      <a href="mailto:sales@adknprotech.com" className="break-all text-base font-bold tracking-tight text-white transition-colors hover:text-accent sm:text-lg xl:text-xl">sales@adknprotech.com</a>
-                    </div>
-                  </div>
-
-                  <div className="group flex items-start gap-4 sm:gap-6 md:gap-8">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 transition-all duration-500 group-hover:bg-accent sm:h-14 sm:w-14">
-                      <Phone className="h-6 w-6 text-accent group-hover:text-navy-900" />
-                    </div>
-                    <div>
-                      <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/75 sm:mb-3">Call Us</div>
-                      <a href="tel:+96662513827" className="text-base font-bold tracking-tight text-white transition-colors hover:text-accent sm:text-lg xl:text-xl">+966 62513827</a>
-                    </div>
-                  </div>
-                </div>
+            </ul>
+            <div className="hidden lg:block" aria-hidden="true">
+              <div className="relative h-full overflow-hidden bg-steel">
+                <ResponsiveImage asset={assetPaths.headers.fireproofing} alt="" sizes="75vw" className="absolute inset-0 h-full w-full object-cover object-[35%_50%]" />
+                {serviceCategories.map((service, index) => (
+                  <ResponsiveImage
+                    key={service.id}
+                    asset={service.img}
+                    alt=""
+                    sizes="75vw"
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${index === activeService ? 'opacity-100' : 'opacity-0'}`}
+                  />
+                ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Right Panel: The Consultation Form (Clean White Context) */}
-            <div className="bg-white p-6 sm:p-8 md:p-12 xl:p-20 lg:w-7/12">
-              <div className="max-w-xl">
-                {formStatus === 'success' ? (
-                  <div role="status" className="space-y-6 py-14 text-center sm:space-y-8 sm:py-20">
-                    <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto">
-                      <Zap size={40} />
-                    </div>
-                    <div className="space-y-4">
-                      <h3 className="text-3xl font-black uppercase italic tracking-tighter">Inquiry Received</h3>
-                      <p className="body-md text-on-surface-variant max-w-xs mx-auto">Our experts will review your request and contact you as soon as possible.</p>
-                    </div>
-                    <button type="button" onClick={() => setFormStatus('idle')} className="text-primary font-bold uppercase tracking-widest text-xs border-b border-primary pb-1">Submit Another Inquiry</button>
-                  </div>
-                ) : (
-                  <form
-                    name="contact-inquiry"
-                    onSubmit={handleContactSubmit}
-                    className="space-y-8 sm:space-y-10 md:space-y-12"
-                  >
-                    {formStatus === 'error' && (
-                      <div role="alert" className="bg-red-50 text-red-700 p-4 text-xs font-bold uppercase tracking-widest border-l-2 border-red-500">
-                        {errorMessage || 'Submission blocked. Please review the form or contact us directly at sales@adknprotech.com.'}
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 md:gap-10 lg:gap-12">
-                      <div className="relative group">
-                        <label htmlFor="contact-name" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Full Name</label>
-                        <div className="relative">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                          <input id="contact-name" autoComplete="name" maxLength={200} name="name" value={contactForm.name} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold text-sm tracking-wide transition-all" placeholder="Enter full name" type="text" />
-                        </div>
-                      </div>
-                      <div className="relative group">
-                        <label htmlFor="contact-email" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Work Email</label>
-                        <div className="relative">
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                          <input
-                            id="contact-email"
-                            maxLength={200}
-                            name="email"
-                            value={contactForm.email}
-                            onChange={handleInputChange}
-                            required
-                            autoComplete="email"
-                            inputMode="email"
-                            autoCapitalize="none"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold text-sm tracking-wide transition-all"
-                            placeholder="Enter work email"
-                            type="email"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="relative group">
-                      <label htmlFor="service-select" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Primary Technical Service</label>
-                      <div className="relative">
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <select id="service-select" name="service" value={contactForm.service} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer pr-14">
-                          <option>Surface Preparation</option>
-                          <option>Surface Treatment</option>
-                          <option>Piping Systems</option>
-                          <option>Structural Steel Engineering</option>
-                          <option>Industrial Insulation</option>
-                          <option>Scaffolding</option>
-                          <option>Electromechanical</option>
-                          <option>Operational Support</option>
-                        </select>
-                        <ChevronDown size={18} className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
-                      </div>
-                    </div>
-
-                    <div className="relative group">
-                      <label htmlFor="specialization-select" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Specialization</label>
-                      <div className="relative">
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <select id="specialization-select" name="specialization" value={contactForm.specialization} onChange={handleInputChange} className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-bold uppercase text-sm tracking-widest appearance-none cursor-pointer pr-14">
-                          {specializationOptions.map((option) => (
-                            <option key={option}>{option}</option>
-                          ))}
-                        </select>
-                        <ChevronDown size={18} className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
-                      </div>
-                    </div>
-
-                    <div className="relative group">
-                      <label htmlFor="contact-message" className="block label-md text-on-surface-variant mb-3 font-black tracking-widest">Project Overview</label>
-                      <div className="relative">
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary scale-y-0 group-focus-within:scale-y-100 transition-transform duration-300"></div>
-                        <textarea id="contact-message" maxLength={10000} name="message" value={contactForm.message} onChange={handleInputChange} required className="w-full bg-surface-container-low border-none focus:ring-0 px-6 py-5 text-on-surface font-medium text-sm leading-relaxed resize-y min-h-[140px]" placeholder="Describe your technical requirements..."></textarea>
-                      </div>
-                    </div>
-
-                    {/* Honeypot for bots; hidden from people and assistive tech */}
-                    <div className="hidden" aria-hidden="true">
-                      <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-                    </div>
-
-                    <div className="space-y-6">
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="checkbox"
-                          id="consent"
-                          name="consent"
-                          checked={contactForm.consent}
-                          onChange={handleInputChange}
-                          required
-                          className="mt-1 h-4 w-4 rounded border-none bg-surface-container-low text-primary focus:ring-0 cursor-pointer"
-                        />
-                        <label htmlFor="consent" className="text-xs leading-relaxed text-on-surface-variant font-medium cursor-pointer">
-                          I hereby declare my consent for the processing of my personal data for the purpose of this technical inquiry, in accordance with the <Link to="/privacy-policy" className="text-primary font-bold hover:underline underline-offset-4">Privacy Policy</Link>.
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col items-stretch gap-6 pt-4 sm:pt-6 md:flex-row md:items-center md:justify-between md:gap-8 lg:gap-12 md:pt-8">
-                      <label className="group/file relative flex rounded-sm focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent cursor-pointer items-start gap-4 text-primary transition-all hover:text-on-background sm:items-center sm:gap-5">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/10 bg-primary/5 transition-all group-hover/file:bg-primary group-hover/file:text-white sm:h-12 sm:w-12">
-                          <Paperclip size={20} />
-                        </div>
-                        <div className="space-y-1">
-                          <span className="label-md block break-all text-on-surface">{contactForm.file ? contactForm.file.name : 'Attach Technical Files'}</span>
-                          <span className="text-xs uppercase tracking-tighter text-on-surface-variant sm:text-[14px]">PDF / DWG / STEP MAX {maxAttachmentSizeMb}MB</span>
-                        </div>
-                        <input ref={fileInputRef} type="file" name="attachment" accept=".pdf,.dwg,.step,.stp" className="sr-only" onChange={handleFileChange} />
-                      </label>
-
-                      <button disabled={formStatus === 'loading'} className="w-full rounded-sm bg-primary disabled:cursor-wait disabled:opacity-60 px-8 py-4 text-sm font-black uppercase tracking-widest text-on-primary shadow-xl transition-all hover:-translate-y-1 hover:bg-on-background md:w-auto md:px-12 md:py-5 lg:px-16 lg:py-6" type="submit">
-                        {formStatus === 'loading' ? 'Sending...' : 'Submit Inquiry'}
-                      </button>
-                    </div>
-                    {fileError && (
-                      <div role="alert" className="text-xs font-bold uppercase tracking-widest text-red-600">
-                        {fileError}
-                      </div>
-                    )}
-                  </form>
-                )}
-              </div>
+      <section className="bg-steel">
+        <div className="lg:grid lg:grid-cols-2">
+          <ResponsiveImage
+            asset={assetPaths.headers.shipHull}
+            alt="Worker spray-coating the underside of a ship in dry dock"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="h-72 w-full object-cover sm:h-96 lg:h-full"
+          />
+          <div className="px-[clamp(1.25rem,4vw,3.5rem)] py-14 lg:py-24 lg:pl-16">
+            <div className="max-w-xl">
+              <h2>Current projects</h2>
+              <ul className="mt-8 divide-y divide-line border-y border-line">
+                {historyEngagements.map((engagement) => (
+                  <li key={engagement.id} className="py-6">
+                    <h3>{engagement.name}</h3>
+                    <p className="mt-2 text-muted">{engagement.summary}</p>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/history" className="link mt-8 inline-block py-2">See our history since 1985</Link>
             </div>
-
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Final CTA */}
-        <section className="industrial-gradient relative overflow-hidden py-20 text-center sm:py-24 md:py-32">
-          <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 md:px-8 xl:px-10">
-            <h2 className="mb-10 text-3xl font-extrabold uppercase italic tracking-tighter text-white sm:text-4xl md:mb-12 md:text-5xl lg:mb-14 lg:text-6xl">Precision-Built for the World's Harshest Environments.</h2>
-            <Link to="/#contact" className="inline-flex min-h-12 items-center justify-center bg-white px-8 py-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-on-background transition-all hover:bg-primary hover:text-white">Start a Conversation</Link>
+      <section className="band">
+        <div className="wrap">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <h2>Companies we have worked with</h2>
+            <Link to="/partners" className="link shrink-0 py-2">See what we did for each</Link>
           </div>
-          <div className="absolute -bottom-10 right-0 select-none text-[8rem] font-black leading-none text-white/5 sm:-bottom-16 sm:text-[12rem] lg:-right-20 lg:-bottom-20 lg:text-[20rem]" aria-hidden="true">ADK</div>
-        </section>
-      </div>
-    </div>
+          <ul className="mt-10 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5">
+            {homePartnerLogos.map((logo) => (
+              <li key={logo.name} className="flex h-32 items-center justify-center bg-white p-5 lg:h-40">
+                <img src={logo.src} alt={logo.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="pb-[clamp(4rem,8vw,7.5rem)]">
+        <div className="wrap">
+          <h2>What we hold ourselves to</h2>
+          <dl className="mt-10 grid gap-x-8 gap-y-8 border-t border-line pt-8 sm:grid-cols-6 lg:grid-cols-5">
+            {homeValues.map((value, index) => (
+              <div key={value.title} className={`${index < 3 ? 'sm:col-span-2' : 'sm:col-span-3'} lg:col-span-1`}>
+                <dt className="text-lg font-semibold">{value.title}</dt>
+                <dd className="mt-1 text-muted">{value.desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section id="contact" className="scroll-mt-20! bg-steel">
+        <div className="wrap grid gap-10 py-[clamp(3.5rem,7vw,6.5rem)] lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+          <div>
+            <h2>Request a quote</h2>
+            <p className="mt-5 max-w-sm text-lg text-muted">Tell us about the job and attach a drawing if you have one. Our engineers will reply by email.</p>
+            <dl className="mt-8 space-y-5">
+              <div>
+                <dt className="font-semibold">Email</dt>
+                <dd><a href="mailto:sales@adknprotech.com" className="link inline-block py-1">sales@adknprotech.com</a></dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Phone</dt>
+                <dd><a href={`tel:${mainOffice.phone?.replace(/[^+\d]/g, '')}`} className="link inline-block py-1">{mainOffice.phone}</a></dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Office</dt>
+                <dd className="mt-1 max-w-[17rem] text-muted">{mainOffice.address}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="bg-white p-6 sm:p-10">
+            <ContactForm />
+          </div>
+        </div>
+      </section>
+    </>
   );
 };
 
 export default HomePage;
-
-

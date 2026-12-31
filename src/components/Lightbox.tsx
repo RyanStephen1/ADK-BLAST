@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion as m, AnimatePresence } from 'framer-motion';
+import { motion as m, AnimatePresence, MotionConfig } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useDialog } from '../lib/useDialog';
 
@@ -24,9 +24,9 @@ const initialView = { scale: 1, x: 0, y: 0 };
 const clampScale = (scale: number) => Math.min(Math.max(scale, minScale), maxScale);
 
 const navButtonClass =
-  'absolute z-30 rounded-full border border-white/10 bg-on-background/40 p-3 text-white backdrop-blur-md transition-all hover:bg-primary sm:p-4 md:p-6';
+  'absolute z-30 border border-white/10 bg-deep/70 p-3 text-white backdrop-blur-md transition-all hover:bg-blue sm:p-4 md:p-6';
 const zoomButtonClass =
-  'rounded-lg p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40';
+  'p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40';
 
 const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
   const [view, setView] = useState(initialView);
@@ -78,7 +78,7 @@ const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
   }, [isOpen]);
 
   return (
-    <AnimatePresence>
+    <MotionConfig reducedMotion="user"><AnimatePresence>
       {item && index !== null && (
         <m.div
           ref={dialogRef}
@@ -93,29 +93,29 @@ const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
             if (event.key === 'ArrowRight') step(1);
             if (event.key === 'ArrowLeft') step(-1);
           }}
-          className="fixed inset-0 z-200 flex flex-col bg-on-background/98 outline-none backdrop-blur-2xl"
+          className="fixed inset-0 z-200 flex flex-col bg-deep/98 on-dark outline-none backdrop-blur-2xl"
         >
           <div className="flex items-center justify-between gap-4 border-b border-white/5 p-4 sm:p-6 md:p-8">
             <div className="flex min-w-0 flex-col">
-              <span className="mb-2 text-[10px] font-bold uppercase tracking-[0.4em] text-accent">{item.label}</span>
-              <h2 className="text-base font-bold uppercase italic tracking-tighter text-white sm:text-xl">{item.title}</h2>
+              <span className="mb-1 text-[0.9375rem] text-white/80">{item.label}</span>
+              <h2 className="text-xl! text-white">{item.title}</h2>
             </div>
             <div className="flex shrink-0 items-center gap-3 sm:gap-4 md:gap-8">
-              <div className="hidden items-center gap-4 text-[10px] font-bold uppercase tracking-widest text-white/60 lg:flex" aria-hidden="true">
-                <span>Scroll to Zoom</span>
+              <div className="hidden items-center gap-4 text-[0.9375rem] text-white/80 lg:flex" aria-hidden="true">
+                <span>Scroll to zoom</span>
                 <span>•</span>
-                <span>Drag to Pan</span>
+                <span>Drag to pan</span>
               </div>
-              <div className="flex items-center gap-1 rounded-xl bg-white/5 p-2 sm:gap-2">
+              <div className="flex items-center gap-1 bg-white/5 p-2 sm:gap-2">
                 <button type="button" onClick={() => zoomBy(-0.5)} disabled={view.scale <= minScale} aria-label="Zoom out" className={zoomButtonClass}>
                   <ZoomOut size={18} />
                 </button>
-                <span className="w-12 text-center font-mono text-xs text-white/70">{Math.round(view.scale * 100)}%</span>
+                <span className="w-12 text-center text-sm tabular-nums text-white/90">{Math.round(view.scale * 100)}%</span>
                 <button type="button" onClick={() => zoomBy(0.5)} disabled={view.scale >= maxScale} aria-label="Zoom in" className={zoomButtonClass}>
                   <ZoomIn size={18} />
                 </button>
               </div>
-              <button type="button" onClick={close} aria-label="Close viewer" className="rounded-full border border-white/10 p-3 text-white transition-all hover:bg-red-500/20 sm:p-4">
+              <button type="button" onClick={close} aria-label="Close viewer" className="border border-white/10 p-3 text-white transition-all hover:bg-red-500/20 sm:p-4">
                 <X />
               </button>
             </div>
@@ -157,14 +157,14 @@ const Lightbox = ({ items, index, onIndexChange, itemNoun }: LightboxProps) => {
             </div>
           </div>
 
-          <div className="relative z-30 border-t border-white/5 bg-on-background/90 p-4 text-center backdrop-blur-xl sm:p-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/70" aria-live="polite">
+          <div className="relative z-30 border-t border-white/5 bg-deep/90 p-4 text-center backdrop-blur-xl sm:p-6">
+            <p className="text-[0.9375rem] text-white/90" aria-live="polite">
               {index + 1} of {items.length} {itemNoun}
             </p>
           </div>
         </m.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence></MotionConfig>
   );
 };
 
