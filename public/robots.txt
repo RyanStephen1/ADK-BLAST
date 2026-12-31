@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adknprotech.com/sitemap.xml
+Sitemap: https://www.adknprotech.com/sitemap.xml
