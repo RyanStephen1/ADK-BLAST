@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 const allowedAttachmentExtensions = ['pdf', 'dwg', 'step', 'stp'];
 // Vercel rejects request bodies over 4.5 MB; keep in sync with maxAttachmentSizeMb in src/lib/contact.ts.
 const maxAttachmentSizeBytes = 4 * 1024 * 1024;
@@ -23,11 +25,15 @@ export default {
       return Response.json({ error: 'Method not allowed' }, { status: 405 });
     }
 
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const toEmail = process.env.CONTACT_TO_EMAIL;
-    const fromEmail = process.env.CONTACT_FROM_EMAIL;
+    const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+    const port = Number(process.env.SMTP_PORT) || 465;
+    const user = process.env.SMTP_USER?.trim();
+    // Google shows app passwords in groups of four; the spaces are not part of the password.
+    const password = host === 'smtp.gmail.com' ? process.env.SMTP_PASSWORD?.replace(/\s/g, '') : process.env.SMTP_PASSWORD;
+    const toEmail = process.env.CONTACT_TO_EMAIL?.trim();
 
-    if (!resendApiKey || !toEmail || !fromEmail) {
+    if (!user || !password || !toEmail) {
+      console.error('Contact form is not configured: set SMTP_USER, SMTP_PASSWORD and CONTACT_TO_EMAIL.');
       return Response.json({ error: 'Server email settings are not configured.' }, { status: 500 });
     }
 
@@ -67,7 +73,7 @@ export default {
       return Response.json({ error: 'Please provide a valid email address.' }, { status: 400 });
     }
 
-    let attachments: Array<{ filename: string; content: string }> | undefined;
+    let attachments: Array<{ filename: string; content: Buffer }> | undefined;
 
     if (attachmentValue instanceof File && attachmentValue.size > 0) {
       const extension = getFileExtension(attachmentValue.name);
@@ -80,11 +86,10 @@ export default {
         return Response.json({ error: 'Attachment must be under 4MB.' }, { status: 400 });
       }
 
-      const buffer = Buffer.from(await attachmentValue.arrayBuffer());
       attachments = [
         {
           filename: attachmentValue.name,
-          content: buffer.toString('base64'),
+          content: Buffer.from(await attachmentValue.arrayBuffer()),
         },
       ];
     }
@@ -95,16 +100,22 @@ export default {
     const safeSpecialization = escapeHtml(specialization || 'General');
     const safeMessage = escapeHtml(message).replaceAll('\n', '<br />');
 
-    const resendResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [toEmail],
-        reply_to: email,
+    const transport = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      requireTLS: true,
+      auth: { user, pass: password },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 30_000,
+    });
+
+    try {
+      await transport.sendMail({
+        from: { name: 'ADK Website', address: user },
+        to: toEmail,
+        replyTo: { name, address: email },
         subject: `New ADK contact inquiry from ${name}`,
         html: `
           <h2>New Contact Inquiry</h2>
@@ -127,12 +138,10 @@ export default {
           message,
         ].join('\n'),
         attachments,
-      }),
-    });
-
-    if (!resendResponse.ok) {
-      const resendError = await resendResponse.text();
-      console.error('Resend delivery failed:', resendResponse.status, resendError);
+      });
+    } catch (error) {
+      const { code, responseCode, response } = error as { code?: string; responseCode?: number; response?: string };
+      console.error('Contact email failed:', code, responseCode, response);
       return Response.json({ error: 'Email delivery failed.' }, { status: 502 });
     }
 

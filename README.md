@@ -6,10 +6,11 @@ This template provides a minimal setup to get React working in Vite with HMR and
 - React + TypeScript + Vite
 
 ## Form Setup
-- The homepage inquiry form now posts to `/api/contact` and sends email through Resend.
-- Add `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL` in your Vercel project environment variables.
+- The homepage inquiry form posts to `/api/contact`, which sends the email over SMTP from a mailbox you own.
+- Set `SMTP_USER`, `SMTP_PASSWORD` and `CONTACT_TO_EMAIL` in the Vercel project's environment variables, then redeploy.
+- Gmail is the default. `SMTP_PASSWORD` must be a Google app password, not the account password.
+- For another provider, also set `SMTP_HOST` and, if it is not 465, `SMTP_PORT`.
 - Attachments are limited to 4 MB because Vercel rejects request bodies over 4.5 MB.
-- `CONTACT_FROM_EMAIL` must use a sender domain verified in Resend.
 
 ---
 Currently, two official plugins are available:
