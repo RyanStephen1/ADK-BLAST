@@ -33,8 +33,11 @@ export default {
     const toEmail = process.env.CONTACT_TO_EMAIL?.trim();
 
     if (!user || !password || !toEmail) {
-      console.error('Contact form is not configured: set SMTP_USER, SMTP_PASSWORD and CONTACT_TO_EMAIL.');
-      return Response.json({ error: 'Server email settings are not configured.' }, { status: 500 });
+      const missing = Object.entries({ SMTP_USER: user, SMTP_PASSWORD: password, CONTACT_TO_EMAIL: toEmail })
+        .filter(([, value]) => !value)
+        .map(([setting]) => setting);
+      console.error('Contact form is not configured. Missing:', missing.join(', '));
+      return Response.json({ error: 'Server email settings are not configured.', missing }, { status: 500 });
     }
 
     let formData: FormData;
