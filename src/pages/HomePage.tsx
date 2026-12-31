@@ -219,7 +219,7 @@ const HomePage = () => {
               </div>
               <div>
                 <dt className="font-semibold">Call Us</dt>
-                <dd><a href="tel:+96662513827" className="link inline-block py-1">+966 62513827</a></dd>
+                <dd><a href="tel:+966562513827" className="link inline-block py-1">+966 562513827</a></dd>
               </div>
             </dl>
           </div>
